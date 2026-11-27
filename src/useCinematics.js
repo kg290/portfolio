@@ -81,7 +81,6 @@ function buildScroll() {
   gsap.fromTo(shots, { scale: 1.04 }, { scale: 1.32, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.8 } });
   // The sun over the harbour blooms as the page leaves the hero.
   gsap.fromTo(".scene__sun", { scale: 0.35, opacity: 0.2 }, { scale: 1.5, opacity: 1, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 40%", scrub: true } });
-  const chapters = ["#about", "#experience", "#projects", "#skills", "#achievements", "#contact"];
   // Only the shot on screen and the one coming in are drawn: a shot still closed, or fully covered by the next, is hidden.
   const open = shots.map(() => 0);
   const cull = () =>
@@ -90,12 +89,12 @@ function buildScroll() {
     });
   const sun = document.querySelector(".scene__sun");
   undo.push(() => shots.forEach((shot) => { shot.style.visibility = ""; shot.classList.remove("is-open"); }));
-  chapters.forEach((trigger, i) => {
-    const shot = shots[i + 1];
+  // Each chapter painting names the section that opens it, so a painting and its trigger cannot drift apart.
+  shots.slice(1).forEach((shot, i) => {
     const tl = gsap
       .timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger, start: "top bottom", end: "top 10%", scrub: 0.6 },
+        scrollTrigger: { trigger: shot.dataset.chapter, start: "top bottom", end: "top 10%", scrub: 0.6 },
         onUpdate() {
           open[i + 1] = this.progress();
           shot.classList.toggle("is-open", open[i + 1] === 1);
@@ -137,7 +136,7 @@ function buildScroll() {
   const hero = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
   gsap.to(".hero__grid", { yPercent: -12, autoAlpha: 0, ease: "none", scrollTrigger: { ...hero, end: "70% top" } });
 
-  // One entrance, once: the headline rises a character at a time, then the card's rows follow.
+  // The headline rises a character at a time.
   const heroChars = gsap.utils.toArray(".hero .line").flatMap((line) => {
     const { chars, restore } = splitChars(line);
     undo.push(restore);
@@ -146,12 +145,10 @@ function buildScroll() {
   gsap
     .timeline({ defaults: { ease: "power3.out", duration: 0.8 } })
     .from(heroChars, { yPercent: 110, opacity: 0, duration: 1, stagger: 0.018, ease: "power4.out" })
-    .from(".hero__text > :not(h1)", { y: 28, opacity: 0, stagger: 0.09 }, 0.35)
-    .from(".now", { y: 36, opacity: 0 }, 0.15)
-    .from(".now__rows li, .now__open", { y: 14, opacity: 0, stagger: 0.07, duration: 0.6 }, 0.35);
+    .from(".hero__text > :not(h1)", { y: 28, opacity: 0, stagger: 0.09 }, 0.35);
 
   // Section heads arrive a character at a time.
-  gsap.utils.toArray("main h2:not(.visually-hidden)").forEach((h2) => {
+  gsap.utils.toArray("main h2:not(.visually-hidden, #contact h2)").forEach((h2) => {
     const { chars, restore } = splitChars(h2);
     undo.push(restore);
     gsap.from(chars, {
@@ -338,7 +335,7 @@ function buildPointer() {
     undo.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); });
   };
 
-  gsap.utils.toArray(".btn, .now__socials a").forEach((el) => pull(el, 0.32, ["x", "y"]));
+  gsap.utils.toArray(".btn, .footer__socials a").forEach((el) => pull(el, 0.32, ["x", "y"]));
   gsap.utils.toArray(".shot__frame").forEach((el) => {
     gsap.set(el, { transformPerspective: 900 });
     pull(el, 14, ["rotationY", "rotationX"]);
@@ -354,12 +351,29 @@ export default function useCinematics() {
     mm.add(PINNED, buildPinned);
     mm.add(MOTION, buildScroll);
     mm.add(POINTER, buildPointer);
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
-
-    if (window.matchMedia(MOTION).matches) {
-      lenis = new Lenis({ anchors: true, prevent: (node) => node.tagName === "TEXTAREA" });
+    mm.add(MOTION, () => {
+      const handoff = ScrollTrigger.create({ trigger: "#projects", start: "top top", endTrigger: ".stack", end: "top 16%" });
+      lenis = new Lenis({
+        anchors: true,
+        // Hand the wheel to a nested scroller (the message box) only when it can scroll that way; a blanket
+        // prevent on textareas ate page scrolls whenever the pointer rested on the contact form.
+        allowNestedScroll: true,
+        virtualScroll(input) {
+          if (input.event.type !== "wheel" || input.event.ctrlKey || input.deltaY <= 0 || !handoff.isActive || handoff.end - window.scrollY < 1) return;
+          // Let the current flick land on the index before accepting momentum beyond it.
+          const remaining = Math.round(handoff.end) - lenis.targetScroll;
+          if (input.deltaY <= remaining || remaining < 0) return;
+          if (remaining === 0) {
+            input.event.preventDefault();
+            return false;
+          }
+          input.deltaY = remaining;
+        },
+      });
       lenis.on("scroll", ScrollTrigger.update);
-    }
+      return () => { lenis.destroy(); lenis = null; };
+    });
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
     const raf = (time) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
@@ -367,8 +381,6 @@ export default function useCinematics() {
     return () => {
       mm.revert();
       gsap.ticker.remove(raf);
-      lenis?.destroy();
-      lenis = null;
     };
   }, []);
 }

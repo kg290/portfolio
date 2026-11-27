@@ -1,9 +1,13 @@
 import postgres from "postgres";
 
-let sql;
 let schemaReady = false;
 
-function getDatabaseClient() {
+// shortcut: count-then-insert can let a burst slip one or two past the limit; fine for spam control, not for billing.
+const RATE_LIMIT = 5;
+const RATE_WINDOW = "10 minutes";
+
+// One client per request: a Cloudflare Worker may serve two requests at once and cannot share a socket between them.
+function openDatabase() {
   // Read per call: on Cloudflare Workers, process.env is only filled once a request arrives.
   const DATABASE_URL =
     process.env.POSTGRES_URL ||
@@ -14,24 +18,11 @@ function getDatabaseClient() {
     throw new Error("Database is not configured. Set POSTGRES_URL or DATABASE_URL.");
   }
 
-  if (!sql) {
-    sql = postgres(DATABASE_URL, {
-      ssl: "require",
-      max: 1,
-      idle_timeout: 20,
-      connect_timeout: 15,
-    });
-  }
-
-  return sql;
-}
-
-// Cloudflare Workers cannot reuse a connection across requests, so the Worker closes it after each one.
-export async function closeDatabase() {
-  if (!sql) return;
-  const client = sql;
-  sql = undefined;
-  await client.end({ timeout: 5 });
+  return postgres(DATABASE_URL, {
+    ssl: "require",
+    max: 1,
+    connect_timeout: 15,
+  });
 }
 
 async function ensureSchema(db) {
@@ -54,17 +45,18 @@ async function ensureSchema(db) {
 }
 
 function readBody(req) {
-  if (!req.body) return {};
+  let body = req.body;
 
-  if (typeof req.body === "string") {
+  if (typeof body === "string") {
     try {
-      return JSON.parse(req.body);
+      body = JSON.parse(body);
     } catch {
       return {};
     }
   }
 
-  return req.body;
+  // JSON such as `null` or `[]` parses fine but is not a form.
+  return body && typeof body === "object" && !Array.isArray(body) ? body : {};
 }
 
 function normalizeText(value, maxLength = 4000) {
@@ -102,16 +94,12 @@ async function notifyByEmail({ name, email, message }) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === "OPTIONS") {
-    res.setHeader("Allow", "POST, OPTIONS");
-    return res.status(204).end();
-  }
-
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST, OPTIONS");
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, message: "Method not allowed." });
   }
 
+  let db;
   try {
     const body = readBody(req);
     const name = normalizeText(body.name, 140);
@@ -143,8 +131,21 @@ export default async function handler(req, res) {
 
     const userAgent = normalizeText(req.headers["user-agent"], 900) || null;
 
-    const db = getDatabaseClient();
+    db = openDatabase();
     await ensureSchema(db);
+
+    if (ipAddress) {
+      const [{ recent }] = await db`
+        SELECT count(*)::int AS recent FROM contact_submissions
+        WHERE ip_address = ${ipAddress} AND created_at > NOW() - ${RATE_WINDOW}::interval
+      `;
+      if (recent >= RATE_LIMIT) {
+        return res.status(429).json({
+          ok: false,
+          message: "Too many messages from your network. Please try again later.",
+        });
+      }
+    }
 
     await db`
       INSERT INTO contact_submissions (
@@ -175,5 +176,7 @@ export default async function handler(req, res) {
       ok: false,
       message: "Unable to save your message right now. Please try again.",
     });
+  } finally {
+    await db?.end({ timeout: 5 }).catch(() => {});
   }
 }

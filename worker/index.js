@@ -1,8 +1,8 @@
 // Cloudflare Worker: serves the built site and runs the same contact handler as Vercel's api/contact.js.
-import handler, { closeDatabase } from "../api/contact.js";
+import handler from "../api/contact.js";
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== "/api/contact") return env.ASSETS.fetch(request);
 
@@ -36,7 +36,6 @@ export default {
     };
 
     await handler(req, res);
-    ctx.waitUntil(closeDatabase());
 
     return new Response(out.body, { status: out.status, headers: out.headers });
   },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { FaAws, FaDownload, FaEnvelope, FaGithub, FaJava, FaLinkedin } from "react-icons/fa";
+import { FaAws, FaCode, FaDownload, FaEnvelope, FaGithub, FaJava, FaLinkedin } from "react-icons/fa";
 import {
   SiCplusplus,
   SiDjango,
@@ -25,8 +25,7 @@ import {
 // React Bits (reactbits.dev), copied in as source.
 import ClickSpark from "./components/ClickSpark/ClickSpark";
 import ElectricBorder from "./components/ElectricBorder/ElectricBorder";
-import GlareHover from "./components/GlareHover/GlareHover";
-import LogoLoop from "./components/LogoLoop/LogoLoop";
+import HackathonGallery from "./components/HackathonGallery";
 import SpotlightCard from "./components/SpotlightCard/SpotlightCard";
 
 import ContactForm from "./components/ContactForm/ContactForm";
@@ -39,8 +38,9 @@ const EMAIL = "karnajeet.gosavi23@vit.edu";
 const GITHUB = "https://github.com/kg290";
 const LINKEDIN = "https://www.linkedin.com/in/karnajeet-gosavi";
 
-// One painting per chapter, in scroll order after the hero's: a school, a harvest, a tower, the instruments, a spring, two hands that reach.
-const SCENES = ["about", "experience", "projects", "stack", "achievements", "contact"];
+// One painting per chapter, named after the section id it opens with, in scroll order after the hero's:
+// a school, a harvest, a tower, the instruments, a spring, two hands that reach.
+const SCENES = ["about", "experience", "projects", "skills", "achievements", "contact"];
 const art = (name) => ({
   src: `/art/${name}-1920.jpg`,
   srcSet: `/art/${name}-960.jpg 960w, /art/${name}-1920.jpg 1920w`,
@@ -71,14 +71,6 @@ const RESUME_OPTIONS = [
   { label: "Security and Systems Resume", href: "/resume/Karnajeet_Gosavi_Security_Systems_Resume.pdf" },
 ];
 
-// The hero card: what is running now, as an account list.
-const NOW = [
-  { title: "Syngenta", detail: "Software Development Intern", value: "Since Apr 2026" },
-  { title: "Open source", detail: "Kornia, OpenMS and jj", value: "60+ merged PRs" },
-  { title: "Research", detail: "IEEE and Springer venues", value: "5 papers" },
-  { title: "Hackathons", detail: "National level", value: "2 wins" },
-];
-
 const EXPERIENCE = [
   {
     org: "Syngenta",
@@ -90,13 +82,13 @@ const EXPERIENCE = [
     line: "Automated a SAP CPI documentation generator that turns 7 artifact groups into one structured DOCX, through a 4-step workflow of discovery, parsing, AI summarization and formatting.",
   },
   {
-    org: "Kornia, OpenMS and jj",
+    org: "kornia-rs, OpenMS, OpenCV and OpenSCAD",
     role: "Open Source Contributor",
     when: "Sep 2026 to present",
     where: "Remote",
     now: true,
-    points: ["60+ merged pull requests", "3 repositories", "Python, C++ and Rust"],
-    line: "60+ merged pull requests across PyTorch computer vision, C++ mass spectrometry and a Rust version control system: bug fixes, numerical stability patches and new API features.",
+    points: ["Rust", "C++"],
+    line: "Fixed video playback after seeking in kornia-rs and preserved spectra during file reads in OpenMS. Improved frame-size diagnostics in OpenCV and made full color names easier to copy in OpenSCAD.",
   },
   {
     org: "Amazon ML School 2026",
@@ -171,7 +163,7 @@ const PROJECTS = [
   },
 ];
 
-const MARQUEE = ["Syngenta", "Kornia", "OpenMS", "jj", "Amazon ML School", "IEEE", "VIT Pune"];
+const MARQUEE = ["Syngenta", "kornia-rs", "OpenMS", "OpenCV", "OpenSCAD", "Amazon ML School", "IEEE", "VIT Pune"];
 
 const LOGOS = [
   [<SiPython />, "Python"],
@@ -217,6 +209,7 @@ const TECH_ICON = {
   "Node.js": <SiNodedotjs />,
   Django: <SiDjango />,
   "Spring Boot": <SiSpringboot />,
+  "REST API Development": <FaCode />,
   PostgreSQL: <SiPostgresql />,
   MySQL: <SiMysql />,
   MongoDB: <SiMongodb />,
@@ -236,7 +229,7 @@ const SKILL_CATEGORIES = [
 
 const TALLY = [
   { value: "8.98", unit: "/10", label: "CGPA at VIT Pune" },
-  { value: "60+", unit: "", label: "merged open-source pull requests" },
+  { value: "80+", unit: "", label: "merged open-source pull requests" },
   { value: "5", unit: "", label: "research papers published" },
   { value: "2", unit: "", label: "national-level hackathons won" },
 ];
@@ -244,18 +237,21 @@ const TALLY = [
 const PUBLICATIONS = [
   {
     title: "ML Algorithm Benchmarking for Weather Prediction Across India",
-    venue: "ICCPCT 2024 (IEEE)",
+    year: 2024,
+    venue: "ICCPCT · IEEE",
     link: "https://ieeexplore.ieee.org/document/10673211/",
   },
   {
     title: "Smart Retail Shelf for Effective Inventory Management",
-    venue: "RTET 2024 (The Grenze)",
+    year: 2024,
+    venue: "RTET · The Grenze",
     link: "https://thegrenze.com/index.php?display=page&view=journalabstract&absid=4066&id=8",
   },
   {
     title:
       "Perspective-Powered Personalized News Aggregator: Multi-Dimensional News Analysis and Adaptation",
-    venue: "ICONAT 2025 (IEEE)",
+    year: 2025,
+    venue: "ICONAT · IEEE",
     link: "https://ieeexplore.ieee.org/document/11362604/",
   },
 ];
@@ -280,19 +276,13 @@ const CERTIFICATIONS = [
 
 const ABOUT_PARAGRAPHS = [
   "I am Karnajeet Gosavi, a B.Tech Computer Science student at VIT Pune (2023-2027) with a CGPA of 8.98, focused on software engineering.",
-  "My work centers on production-minded AI systems: NLP pipelines, computer vision models, and reliable API services that are designed to be measurable, maintainable, and deployment-ready.",
-];
-
-const HACKATHON_PHOTOS = [
-  { title: "Innerve X", image: "/Innerve%20X.jpg", thumb: "/thumbs/innerve-x.jpg" },
-  { title: "Morpheus", image: "/Morpheus.jpg", thumb: "/thumbs/morpheus.jpg" },
-  { title: "Rift 2026", image: "/rift.jpg", thumb: "/thumbs/rift.jpg" },
+  "I build full-stack applications and developer tools. A lot of my open-source work starts with a bug report. I trace the problem through the code, work out why it happens, and write a test that catches it. That work takes me across languages and codebases, from command-line tools to scientific software.",
 ];
 
 const HACKATHON_HIGHLIGHTS = [
   { label: "Finalist", items: ["Bajaj HackRX 2025", "Innerve X", "Project Morpheus", "Rift 2026"] },
   { label: "Qualified", items: ["SIH", "Ctrl+Space", "Genesis 5"] },
-  { label: "Participation", items: ["E-Rakshya IITD", "GameTrade", "NextGenAI", "VoyageHack"] },
+  { label: "Participation", items: ["E-Rakshya IITD", "GameTrade", "NextGenAI", "VoyageHack", "HackOn With Amazon"] },
 ];
 
 // The contribution snake my GitHub profile already generates daily (Platane/snk), recoloured for this page.
@@ -373,7 +363,7 @@ function App() {
           <img className="scene__shot" {...art("hero")} width="1920" height="1460" alt="" fetchPriority="high" />
           <div className="scene__sun" />
           {SCENES.map((name) => (
-            <div key={name} className="scene__shot">
+            <div key={name} className="scene__shot" data-chapter={`#${name}`}>
               <img className="scene__ghost" src={`/art/${name}-ghost.jpg`} alt="" decoding="async" fetchPriority="low" />
               <img className="scene__color" {...art(name)} alt="" decoding="async" fetchPriority="low" />
             </div>
@@ -463,47 +453,37 @@ function App() {
                 </div>
               </div>
             </div>
-
-            <aside className="now glass" aria-label="Current work">
-              <div className="now__head">
-                <img src={AVATAR_URL} alt="" width="708" height="718" />
-                <div>
-                  <p className="now__name">Karnajeet Gosavi</p>
-                  <p className="now__place">Pune, Maharashtra</p>
-                </div>
-                <div className="now__socials">
-                  <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                    <FaGithub size={18} aria-hidden="true" />
+            <nav className="hero-chart" aria-label="Profiles and contact">
+              <svg viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path className="hero-chart__course" d="M6 8 C19 27 67 25 60 64 S30 123 87 136 Q143 146 144 160 C145 205 54 202 72 256 Q79 284 41 313" />
+              </svg>
+              <svg className="hero-chart__compass" viewBox="-32 -40 64 72" aria-hidden="true" focusable="false">
+                <text y="-28" textAnchor="middle">N</text>
+                <circle r="16" fill="none" stroke="currentColor" />
+                <path d="M0 -24 4 -4 23 0 4 4 0 24 -4 4 -23 0 -4 -4Z" fill="none" stroke="currentColor" />
+                <path d="M0 -24 4 -4 0 0ZM23 0 4 4 0 0ZM0 24 -4 4 0 0ZM-23 0 -4 -4 0 0Z" fill="currentColor" />
+              </svg>
+              <ul>
+                <li>
+                  <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+                    <FaGithub size={20} aria-hidden="true" />
+                    <span>GitHub</span>
                   </a>
-                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                    <FaLinkedin size={18} aria-hidden="true" />
+                </li>
+                <li>
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                    <FaLinkedin size={20} aria-hidden="true" />
+                    <span>LinkedIn</span>
                   </a>
-                  <a href={`mailto:${EMAIL}`} aria-label="Email">
-                    <FaEnvelope size={18} aria-hidden="true" />
+                </li>
+                <li>
+                  <a href="#contact">
+                    <FaEnvelope size={20} aria-hidden="true" />
+                    <span>Contact Me</span>
                   </a>
-                </div>
-              </div>
-
-              <ul className="now__rows">
-                {NOW.map((row) => (
-                  <li key={row.title}>
-                    <span className="now__initial" aria-hidden="true">
-                      {row.title[0]}
-                    </span>
-                    <span className="now__what">
-                      <b>{row.title}</b>
-                      <span>{row.detail}</span>
-                    </span>
-                    <span className="now__value num">{row.value}</span>
-                  </li>
-                ))}
+                </li>
               </ul>
-
-              <p className="now__open">
-                <span className="now__status">Open to internships and full-time roles</span>
-                <a href="#contact">Get in touch</a>
-              </p>
-            </aside>
+            </nav>
           </div>
         </section>
 
@@ -686,7 +666,7 @@ function App() {
                 <div key={cat.title} data-rise>
                   <dt>{cat.title}</dt>
                   <dd>
-                    <ul className="chips">
+                    <ul className="stack__tools">
                       {cat.items.map((item) => (
                         <li key={item}>
                           {TECH_ICON[item]}
@@ -699,101 +679,69 @@ function App() {
               ))}
             </dl>
           </div>
-          <div className="stack__loop" data-rise>
-            <LogoLoop
-              logos={LOGOS}
-              speed={70}
-              logoHeight={34}
-              gap={64}
-              pauseOnHover
-              scaleOnHover
-              ariaLabel="Technologies"
-            />
+          <div className="stack__loop" role="region" aria-label="Technologies">
+            {/* Two copies slide left by half their width, so the strip loops without a seam. */}
+            <div className="stack__track">
+              {[0, 1].map((copy) => (
+                <ul key={copy} aria-hidden={copy ? true : undefined}>
+                  {LOGOS.map(({ node, title }) => (
+                    <li key={title} title={title}>
+                      {node}
+                      <span className="visually-hidden">{title}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
           </div>
         </section>
 
         <section id="achievements" className="section">
           <div className="container record panel">
-            <div className="record__head" data-rise>
-              <h2>Achievements</h2>
-              <p className="lead">
-                Technical and Associate Secretary of MLSC and the Student Development Club, 2025.
-              </p>
-            </div>
-
-            <div className="record__block">
-              <h3 data-rise>Publications</h3>
-              <ol className="links links--cards">
-                {PUBLICATIONS.map((pub) => (
-                  <li key={pub.link} data-rise>
-                    <span className="eyebrow">{pub.venue}</span>
-                    <a href={pub.link} target="_blank" rel="noopener noreferrer" data-cursor="Read paper">
-                      {pub.title}
-                    </a>
-                    <span className="cert__open" aria-hidden="true">
-                      Read paper <b>↗</b>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="record__block">
-              <h3 data-rise>Hackathons</h3>
-              <ul className="highlights" data-rise>
-                {HACKATHON_HIGHLIGHTS.map((group) => (
-                  <li key={group.label}>
-                    <span className="eyebrow">{group.label}</span>
-                    <ul className="tags">
-                      {group.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-              <div className="shots">
-                {HACKATHON_PHOTOS.map((photo) => (
-                  <a
-                    key={photo.title}
-                    href={photo.image}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="shot"
-                    data-cursor="View photo"
-                    data-rise
-                  >
-                    <span className="shot__frame" data-clip>
-                      <GlareHover width="100%" height="100%" borderRadius="0" glareOpacity={0.4}>
-                        <img
-                          src={photo.thumb}
-                          alt={`${photo.title} Hackathon`}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </GlareHover>
-                    </span>
-                    <span>{photo.title}</span>
-                  </a>
-                ))}
+            <div className="record__intro">
+              <div className="record__head" data-rise>
+                <h2>Achievements</h2>
+                <p className="record__role">
+                  <span>2025</span>
+                  Technical and Associate Secretary of MLSC and the Student Development Club.
+                </p>
+                <h3>Hackathons</h3>
+                <ul className="highlights">
+                  {HACKATHON_HIGHLIGHTS.map((group) => (
+                    <li key={group.label}>
+                      <span className="eyebrow">{group.label}</span>
+                      <ul className="tags">
+                        {group.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
               </div>
+              <HackathonGallery />
             </div>
 
-            <div id="certifications" className="record__block">
-              <h3 data-rise>Certifications</h3>
-              <ol className="links links--cards">
-                {CERTIFICATIONS.map((cert) => (
-                  <li key={cert.title} data-rise>
-                    <span className="eyebrow">{cert.issuer}</span>
-                    <a href={cert.link} target="_blank" rel="noopener noreferrer" data-cursor="Open PDF">
-                      {cert.title}
-                    </a>
-                    <span className="cert__open" aria-hidden="true">
-                      View certificate <b>↗</b>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+            <div className="record__catalogue">
+              {[
+                { heading: "Certifications", entries: CERTIFICATIONS, action: "Open PDF" },
+                { heading: "Publications", entries: PUBLICATIONS, action: "Open link" },
+              ].map(({ heading, entries, action }) => (
+                <section key={heading} id={heading.toLowerCase()} className="glass catalogue__tile">
+                  <h3>{heading}</h3>
+                  <ol>
+                    {entries.map(entry => (
+                      <li key={entry.link}>
+                        <a href={entry.link} target="_blank" rel="noopener noreferrer" data-cursor={action}>
+                          <span className="catalogue__source">{entry.issuer ?? `${entry.year} · ${entry.venue}`}</span>
+                          <span className="catalogue__title">{entry.title}</span>
+                          <span className="catalogue__arrow" aria-hidden="true"><span className="catalogue__action">{action} </span>↗</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
             </div>
           </div>
         </section>
@@ -802,18 +750,18 @@ function App() {
           <div className="contact__scrim" aria-hidden="true" />
           <div className="container contact__grid">
             <div className="contact__head">
-              <h2 data-rise>Contact</h2>
-              <p className="lead" data-rise>
+              <h2>Contact</h2>
+              <p className="lead">
                 Open to internships, full-time roles, and project collaboration.
               </p>
 
-              <p data-rise>
+              <p>
                 <a href={`mailto:${EMAIL}`} className="contact-email-link">
                   {EMAIL}
                 </a>
               </p>
 
-              <div className="contact__links" data-rise>
+              <div className="contact__links">
                 <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
                   <FaGithub aria-hidden="true" /> GitHub
                 </a>
@@ -823,7 +771,7 @@ function App() {
               </div>
             </div>
 
-            <div className="contact__form" data-rise>
+            <div className="contact__form">
               <ContactForm />
             </div>
           </div>
@@ -833,6 +781,20 @@ function App() {
       <footer className="footer">
         <div className="container footer__grid">
           <p className="footer__mark">Karnajeet Gosavi</p>
+          <div className="footer__contact">
+            <a className="footer__availability" href="#contact">Open to internships and full-time roles</a>
+            <div className="footer__socials">
+              <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <FaGithub size={18} aria-hidden="true" />
+              </a>
+              <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <FaLinkedin size={18} aria-hidden="true" />
+              </a>
+              <a href={`mailto:${EMAIL}`} aria-label="Email">
+                <FaEnvelope size={18} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
           <p>&copy; {new Date().getFullYear()} Karnajeet Gosavi. All rights reserved.</p>
           <p data-credits>
             Paintings:{" "}

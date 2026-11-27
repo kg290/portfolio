@@ -16,16 +16,21 @@ dist-ssr
 .venv/
 
 # Private portfolio materials
-Resume/
-Certifications/
-Paper/
-Hackathon images/
+# Anchored to the root: on case-insensitive checkouts a bare "Certifications/" also hid public/certifications/.
+/Resume/
+/Certifications/
+/Paper/
+/Hackathon images/
 public/resume/*
 !public/resume/
 !public/resume/Karnajeet_Gosavi_Full_Stack_Resume.pdf
 !public/resume/Karnajeet_Gosavi_AI_ML_Resume.pdf
 !public/resume/Karnajeet_Gosavi_Security_Systems_Resume.pdf
-public/certifications/
+# The site links these three certificates, so they must ship with every build from git.
+public/certifications/*
+!public/certifications/cloudobsproff.pdf
+!public/certifications/generative-ai.pdf
+!public/certifications/md3121.pdf
 public/previews/resume.png
 public/previews/cert-*.png
 dist/resume/
