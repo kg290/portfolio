@@ -32,8 +32,8 @@ One long page, in chapters. Each chapter has its own public-domain painting behi
 | Project | Focus |
 | --- | --- |
 | [Little Borough](https://github.com/kg290/little-borough) | [Playable pixel-art Pune](https://little-borough-bice.vercel.app/) with street exploration, transit and a Baner guide |
+| [CrowdCompute](https://github.com/kg290/CrowdCompute) | Share the work of rendering a 3D scene across browsers and watch the image fill in tile by tile |
 | [Diffwren](https://github.com/kg290/diffwren) | Review a patch before opening a pull request and reproduce regressions missed by tests |
-| [TRACE](https://github.com/kg290/trace) | Capture application failures and verify fixes by repeating the same checks |
 | [InvoX Invoice Financing Platform](https://github.com/kg290/invox-invoice-financing-platform) | Next.js, FastAPI, Razorpay, OCR intake |
 | [Honey Proxy Deception Firewall](https://github.com/kg290/honey-proxy-deception-firewall) | Flask proxy, honeypot routing, live SOC dashboard |
 | [Anti-Fingerprint Instruction Shuffler](https://github.com/kg290/anti-fingerprint-instruction-shuffler) | C++17 compiler backend, IR diversification, equivalence checks |
@@ -42,7 +42,7 @@ One long page, in chapters. Each chapter has its own public-domain painting behi
 
 The gallery scrolls with the page. Selecting a project opens a dialog with the problem, approach, outcome, tools and repository. Escape or Close returns to the same exhibit. The electric outline follows the active exhibit, with a static outline when motion is reduced or WebGL is unavailable.
 
-The featured image is a Little Borough gameplay capture at Balewadi High Street. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Diffwren shows its [agenda export comparison](https://github.com/kg290/diffwren/blob/main/docs/assets/review-replay-still.png). TRACE shows the [profile demo after the fix](https://github.com/kg290/trace/blob/main/docs/DEMO.md#after-the-fix).
+The featured image is a Little Borough gameplay capture at Balewadi High Street. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). CrowdCompute shows its [teapot model picker](https://github.com/kg290/CrowdCompute/blob/main/docs/home.png). Its [validation report](https://github.com/kg290/CrowdCompute/blob/main/docs/Validation.md#end-to-end-evidence) documents the simulated disconnects. Diffwren shows its [agenda export comparison](https://github.com/kg290/diffwren/blob/main/docs/assets/review-replay-still.png).
 
 Other previews in `public/projects/` show the Honey Proxy traffic dashboard, the original Whistlechain and InvoX interfaces, and Offroad validation output from Team DDOS_ME at Hack For Green Bharat using Duality AI data. The InvoX figures are demo data. The AFIS preview displays sample results from its [verification report](https://github.com/kg290/anti-fingerprint-instruction-shuffler/blob/main/document.md#representative-output-equivalence).
 

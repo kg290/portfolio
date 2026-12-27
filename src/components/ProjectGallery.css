@@ -7,7 +7,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-areas:
     "borough borough borough borough borough borough borough borough borough borough borough borough"
-    "diffwren diffwren diffwren diffwren diffwren diffwren trace trace trace trace trace trace"
+    "crowdcompute crowdcompute crowdcompute crowdcompute crowdcompute crowdcompute diffwren diffwren diffwren diffwren diffwren diffwren"
     "invox invox invox invox honey honey honey honey afis afis afis afis"
     "whistlechain whistlechain whistlechain whistlechain whistlechain whistlechain offroad offroad offroad offroad offroad offroad";
 }
@@ -44,22 +44,21 @@
 .exhibit__art img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
 .exhibit--offroad .exhibit__art { position: relative; }
 .exhibit--offroad img { position: absolute; inset: 0; object-position: center 10%; }
-:is(.exhibit--diffwren, .exhibit--trace, .exhibit--honey, .exhibit--whistlechain, .exhibit--invox) .exhibit__art {
+:is(.exhibit--crowdcompute, .exhibit--diffwren, .exhibit--honey, .exhibit--whistlechain, .exhibit--invox) .exhibit__art {
   display: grid;
   place-items: center;
   background: radial-gradient(ellipse at top right, #64523d, #27211e 70%);
 }
 .exhibit--diffwren .exhibit__art { background: radial-gradient(ellipse at top right, #485545, #12251e 70%); }
-.exhibit--trace .exhibit__art { background: radial-gradient(ellipse at top left, #4b6064, #16272d 70%); }
 .exhibit--whistlechain .exhibit__art { background: radial-gradient(ellipse at top left, #464766, #1d1c2c 70%); }
 .exhibit--invox .exhibit__art { background: radial-gradient(ellipse at top right, #463963, #161929 70%); }
-:is(.exhibit--diffwren, .exhibit--trace, .exhibit--honey, .exhibit--whistlechain, .exhibit--invox) img {
+:is(.exhibit--crowdcompute, .exhibit--diffwren, .exhibit--honey, .exhibit--whistlechain, .exhibit--invox) img {
   width: 88%;
   height: auto;
   border-radius: var(--radius-inner);
   box-shadow: var(--shadow-card);
 }
-.exhibit--trace img { aspect-ratio: 16 / 9; object-position: center; }
+.exhibit--crowdcompute img { width: 80%; }
 .verification {
   display: grid;
   align-content: center;
@@ -158,14 +157,14 @@
 @media (max-width: 60rem) {
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "borough borough" "diffwren trace" "invox honey" "afis whistlechain" "offroad offroad";
+    grid-template-areas: "borough borough" "crowdcompute diffwren" "invox honey" "afis whistlechain" "offroad offroad";
   }
   .project-dialog__content { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 }
 @media (max-width: 40rem) {
   .gallery {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "borough" "diffwren" "trace" "invox" "honey" "afis" "whistlechain" "offroad";
+    grid-template-areas: "borough" "crowdcompute" "diffwren" "invox" "honey" "afis" "whistlechain" "offroad";
   }
   .exhibit--borough .exhibit__open { display: flex; }
   .exhibit--borough .exhibit__caption { font-size: var(--text-md); }
