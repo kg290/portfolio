@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
+import { LuArrowUpRight } from "react-icons/lu";
 import { FaAws, FaCode, FaDownload, FaEnvelope, FaGithub, FaJava, FaLinkedin } from "react-icons/fa";
 import {
   SiCplusplus,
@@ -248,40 +249,46 @@ const SKILL_CATEGORIES = [
 
 const PUBLICATIONS = [
   {
+    title:
+      "Perspective-Powered Personalized News Aggregator: Multi-Dimensional News Analysis and Adaptation",
+    year: 2025,
+    venue: "ICONAT, IEEE",
+    link: "https://ieeexplore.ieee.org/document/11362604/",
+  },
+  {
     title: "ML Algorithm Benchmarking for Weather Prediction Across India",
     year: 2024,
-    venue: "ICCPCT · IEEE",
+    venue: "ICCPCT, IEEE",
     link: "https://ieeexplore.ieee.org/document/10673211/",
   },
   {
     title: "Smart Retail Shelf for Effective Inventory Management",
     year: 2024,
-    venue: "RTET · The Grenze",
+    venue: "RTET, The Grenze",
     link: "https://thegrenze.com/index.php?display=page&view=journalabstract&absid=4066&id=8",
-  },
-  {
-    title:
-      "Perspective-Powered Personalized News Aggregator: Multi-Dimensional News Analysis and Adaptation",
-    year: 2025,
-    venue: "ICONAT · IEEE",
-    link: "https://ieeexplore.ieee.org/document/11362604/",
   },
 ];
 
 const CERTIFICATIONS = [
   {
-    issuer: "Oracle",
+    subject: "Generative AI Professional",
+    issuer: "Oracle Cloud Infrastructure, 2025",
     title: "Oracle Cloud Infrastructure 2025 Certified Generative AI Professional",
+    preview: "/previews/generative-ai.jpg",
     link: "/certifications/generative-ai.pdf",
   },
   {
-    issuer: "Oracle",
+    subject: "Observability Professional",
+    issuer: "Oracle Cloud Infrastructure, 2025",
     title: "Oracle Cloud Infrastructure 2025 Certified Observability Professional",
+    preview: "/previews/cloudobsproff.jpg",
     link: "/certifications/cloudobsproff.pdf",
   },
   {
-    issuer: "IBM",
+    subject: "DevOps and Software Engineering",
+    issuer: "IBM, 2025",
     title: "IBM DevOps and Software Engineering Professional Certificate",
+    preview: "/previews/md3121.jpg",
     link: "/certifications/md3121.pdf",
   },
 ];
@@ -617,18 +624,26 @@ function App() {
 
             <div className="record__catalogue">
               {[
-                { heading: "Certifications", entries: CERTIFICATIONS, action: "Open PDF" },
-                { heading: "Publications", entries: PUBLICATIONS, action: "Open link" },
-              ].map(({ heading, entries, action }) => (
-                <section key={heading} id={heading.toLowerCase()} className="glass catalogue__tile">
+                { heading: "Certifications", entries: CERTIFICATIONS },
+                { heading: "Publications", entries: PUBLICATIONS },
+              ].map(({ heading, entries }) => (
+                <section key={heading} id={heading.toLowerCase()}>
                   <h3>{heading}</h3>
                   <ol>
                     {entries.map(entry => (
                       <li key={entry.link}>
-                        <a href={entry.link} target="_blank" rel="noopener noreferrer" data-cursor={action}>
-                          <span className="catalogue__source">{entry.issuer ?? `${entry.year} · ${entry.venue}`}</span>
-                          <span className="catalogue__title">{entry.title}</span>
-                          <span className="catalogue__arrow" aria-hidden="true"><span className="catalogue__action">{action} </span>↗</span>
+                        <a href={entry.link} target="_blank" rel="noopener noreferrer"
+                          aria-label={entry.preview ? `${entry.title} (PDF, opens in a new tab)` : undefined}>
+                          {entry.preview ? (
+                            <img src={entry.preview} alt="" width="352" height="272" loading="lazy" decoding="async"
+                              onError={event => { event.currentTarget.hidden = true; }} />
+                          ) : (
+                            <span className="catalogue__year">{entry.year}</span>
+                          )}
+                          <span className="catalogue__title">{entry.subject ?? entry.title}</span>
+                          <span className="catalogue__source">{entry.issuer ?? entry.venue}</span>
+                          <LuArrowUpRight className="catalogue__arrow" aria-hidden="true" />
+                          {!entry.preview && <span className="visually-hidden">Opens in a new tab</span>}
                         </a>
                       </li>
                     ))}

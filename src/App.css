@@ -158,23 +158,86 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
 .record__role span { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs); color: var(--color-accent-2); font: italic 500 var(--text-lg)/1 Georgia, serif; }
 .record__role span::before { content: ""; width: 2rem; height: 1px; background: currentColor; }
 
-.record__catalogue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
-.catalogue__tile { padding: clamp(1.25rem, 2.5vw, 2.5rem); }
-/* Serif heading like the section title, so the entries read as a list under it rather than as rival headings. */
-.record__catalogue h3 { padding-bottom: var(--space-md); font: 400 var(--text-2xl)/1.1 Georgia, serif; letter-spacing: 0; }
-.record__catalogue li { border-top: 1px solid color-mix(in oklab, var(--color-accent) 14%, transparent); }
-.record__catalogue a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs) var(--space-lg); padding-block: var(--space-lg); text-decoration: none; }
-.catalogue__source { font: 600 var(--text-xs)/1 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: color-mix(in oklab, var(--color-accent-2) 85%, var(--color-ink)); }
-.catalogue__title { grid-column: 1; max-width: 40ch; font: 500 clamp(1rem, 0.3vw + 0.9rem, 1.125rem)/1.4 var(--font-display); letter-spacing: -0.01em; color: var(--color-ink); text-wrap: pretty; transition: color var(--dur-short) var(--ease-out); }
-.catalogue__arrow { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-width: 2.5rem; height: 2.5rem; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent-2) 35%, transparent); color: var(--color-accent-2); font-size: var(--text-md); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
-.catalogue__action { display: none; font-size: var(--text-sm); }
-.record__catalogue a:focus-visible .catalogue__action,
-html:not(.has-pointer) .record__catalogue a:hover .catalogue__action { display: inline; }
-.record__catalogue a:focus-visible .catalogue__arrow,
-html:not(.has-pointer) .record__catalogue a:hover .catalogue__arrow { padding-inline: var(--space-md); }
-.record__catalogue a:is(:hover, :focus-visible) .catalogue__title { color: var(--color-accent-hi); }
-.record__catalogue a:is(:hover, :focus-visible) .catalogue__arrow { background: var(--color-accent-2); color: var(--color-accent-ink); transform: translate(2px, -2px); }
-.record__catalogue a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-inner); }
+/* The certificate facsimiles and publication years sit in the margins. */
+.record__catalogue {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(3rem, 6vw, 6rem);
+}
+.record__catalogue::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem calc(50% - 50vw);
+  background: linear-gradient(transparent, rgb(12 8 5 / 42%) 15% 85%, transparent);
+  pointer-events: none;
+}
+.record__catalogue section { display: grid; grid-template-rows: auto 1fr; }
+.record__catalogue h3 {
+  margin-bottom: var(--space-lg);
+  font: 400 clamp(2rem, 2.75vw, 2.6rem)/1.1 Georgia, serif;
+  letter-spacing: var(--tracking-display);
+}
+.record__catalogue ol { display: grid; grid-auto-rows: 1fr; }
+.record__catalogue li { border-top: 1px solid color-mix(in oklab, var(--color-accent) 28%, transparent); }
+.record__catalogue a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-xs) clamp(1rem, 1.6vw, 1.5rem);
+  align-content: center;
+  min-height: 100%;
+  padding-block: var(--space-md);
+  text-decoration: none;
+}
+.record__catalogue img, .catalogue__year, .catalogue__arrow { grid-row: 1 / 3; align-self: center; }
+.record__catalogue img {
+  width: clamp(5rem, 7.4vw, 7rem);
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 24%);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.catalogue__year { color: var(--color-accent-2); font: italic 400 var(--text-xl)/1 Georgia, serif; }
+.catalogue__title {
+  grid-column: 2;
+  align-self: end;
+  font: 500 clamp(1.125rem, 1.5vw, 1.375rem)/1.25 var(--font-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  transition: color var(--dur-short);
+}
+.catalogue__source { grid-column: 2; align-self: start; color: var(--color-ink-2); font-size: 0.9375rem; }
+.catalogue__arrow {
+  grid-column: 3;
+  margin-right: var(--space-2xs);
+  color: var(--color-accent-2);
+  font-size: 1.35rem;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.record__catalogue a:is(:hover, :focus-visible) .catalogue__title { color: var(--color-accent-2); }
+.record__catalogue a:focus-visible { outline: none; }
+.record__catalogue a:focus-visible .catalogue__title { text-decoration: underline 2px; text-underline-offset: 0.16em; }
+.record__catalogue a:focus-visible .catalogue__arrow { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .record__catalogue a:hover .catalogue__arrow { transform: translate(2px, -2px); }
+  .record__catalogue a:hover img { transform: scale(1.06); }
+}
+
+@media (max-width: 60rem) {
+  .record__catalogue ol { grid-auto-rows: auto; }
+  .record__catalogue h3 { margin-bottom: var(--space-md); }
+}
+@media (max-width: 40rem) {
+  .record__catalogue a { gap: var(--space-2xs) var(--space-sm); }
+  .record__catalogue img { width: clamp(4rem, 18vw, 5rem); }
+  .catalogue__title { font-size: 1.0625rem; }
+  .catalogue__source { font-size: var(--text-sm); }
+  .catalogue__arrow { font-size: var(--text-lg); }
+  #publications .catalogue__title { grid-area: 1 / 1 / 2 / 3; }
+  .catalogue__year { grid-area: 2 / 1; font-size: var(--text-md); }
+}
 .contact-email-link:hover { text-decoration: underline; text-decoration-color: var(--signal); }
 .highlights { display: grid; gap: var(--space-xs); color: var(--color-ink-2); }
 .hackathon-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
@@ -241,11 +304,10 @@ html:not(.has-pointer) .record__catalogue a:hover .catalogue__arrow { padding-in
 .cursor.is-on span { transform: translate(-50%, -50%) scale(1); }
 
 /* No section box. Each chapter lies on the scene under a soft band of shade with no edges,
-   and only single items (a skill group, a certificate, a project) are glass. */
+   and only single items (a skill group, a project) are glass. */
 .panel { color: var(--color-ink); }
 .day > .section:not(.contact)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, transparent, var(--section-shade) 16%, var(--section-shade) 84%, transparent); pointer-events: none; }
 .day { --section-shade: color-mix(in oklab, var(--color-shade) 58%, transparent); }
-.catalogue__tile { border: 0; border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-shade) 42%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.25); backdrop-filter: blur(8px) saturate(1.25); box-shadow: var(--glass-hi); }
 
 .highlights { gap: var(--space-md); }
 
