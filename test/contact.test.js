@@ -19,6 +19,18 @@ function call(method, body) {
 
 const valid = { name: "Ada Lovelace", email: "ada@example.com", message: "Hello there, a real message." };
 
+test("contact errors identify the field that needs attention", () => {
+  for (const [field, value] of [
+    ["name", " "], ["name", "x".repeat(141)],
+    ["email", "ada@invalid"], ["email", "a".repeat(181) + "@example.com"],
+    ["message", "short"], ["message", "x".repeat(4001)],
+  ]) {
+    const result = validateContact({ ...valid, [field]: value });
+    assert.equal(result.field, field);
+    assert.ok(result.error);
+  }
+});
+
 test("a bot that fills the hidden field is told it worked and nothing is stored", async () => {
   const out = await call("POST", { ...valid, company: "Spam Inc" });
   assert.equal(out.status, 200);

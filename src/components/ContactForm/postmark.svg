@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122 72" fill="none" stroke="#733e28" opacity=".78">
+  <path d="M1 25c20-12 34 9 55-1M1 32c20-12 34 9 55-1M1 39c20-12 34 9 55-1M1 46c20-12 34 9 55-1" />
+  <circle cx="86" cy="36" r="34" stroke-width="1.5"/>
+  <circle cx="86" cy="36" r="30.5"/>
+  <path d="M58 29h56M58 43h56M65 36h13m16 0h13"/>
+  <g stroke="none" fill="#733e28" text-anchor="middle">
+    <path d="m86 30 1.5 4.5L92 36l-4.5 1.5L86 42l-1.5-4.5L80 36l4.5-1.5Z"/>
+    <text x="87" y="24" font-family="Georgia,serif" font-size="12" letter-spacing="2">PUNE</text>
+    <text x="87" y="56" font-family="Georgia,serif" font-size="11" letter-spacing="2">INDIA</text>
+  </g>
+</svg>

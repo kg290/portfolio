@@ -75,7 +75,6 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
 .split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
 .split__head { grid-column: 1 / span 4; display: grid; gap: var(--space-md); }
 
-.contact__head h2::before { color: var(--color-accent-2); font: 600 var(--text-xs)/1 var(--font-body); letter-spacing: 0.12em; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .tags li { padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--tone) 8%, transparent); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
 
@@ -238,7 +237,6 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
   #publications .catalogue__title { grid-area: 1 / 1 / 2 / 3; }
   .catalogue__year { grid-area: 2 / 1; font-size: var(--text-md); }
 }
-.contact-email-link:hover { text-decoration: underline; text-decoration-color: var(--signal); }
 .highlights { display: grid; gap: var(--space-xs); color: var(--color-ink-2); }
 .hackathon-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
 .shot__frame { position: relative; isolation: isolate; aspect-ratio: 3 / 2; }
@@ -253,14 +251,104 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
 .photo-deck__dots button[aria-current]::before { background: var(--color-accent-hi); box-shadow: 0 0 0 2px var(--color-accent-deep); }
 
 /* Contact */
-.contact { overflow: clip; padding-block: var(--section-gap-l); }
-.contact__scrim { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-shade) 55%, transparent) 30%, var(--color-paper)); }
-.contact .contact-form-shell { background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35); backdrop-filter: blur(var(--glass-blur)) saturate(1.35); box-shadow: var(--glass-hi), var(--shadow-card); }
-.contact__grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl); align-items: start; }
-.contact__head { grid-column: 1 / span 5; display: grid; gap: var(--space-lg); }
-.contact-email-link { font: 500 var(--text-title)/1.2 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; overflow-wrap: anywhere; }
-.contact__links { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.contact__form { grid-column: 7 / span 6; }
+.contact { padding-bottom: var(--section-gap-s); }
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: -5rem 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(20 11 5 / 55%) 26%, var(--color-paper));
+}
+.contact__postcard {
+  --postcard-pad: clamp(2rem, 3.5vw, 3.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  max-width: 76rem;
+  margin-inline: auto;
+  border-radius: var(--radius-card);
+  overflow: clip;
+  box-shadow: var(--shadow-card);
+}
+.contact__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 var(--postcard-pad) var(--space-lg);
+  background: var(--color-paper-2);
+}
+/* Keep the fingertips above the heading as the form grows. */
+.contact__head::before {
+  content: "";
+  flex: 1 0 clamp(10rem, 14vw, 13rem);
+  max-height: 21rem;
+  align-self: stretch;
+  margin: 0 calc(-1 * var(--postcard-pad)) -1rem;
+  background: url("/art/contact-1920.jpg") 30% 43% / 215% auto no-repeat;
+  mask-image: linear-gradient(black 34%, transparent 98%);
+}
+.contact__head h2 {
+  position: relative;
+  font: 400 clamp(2.75rem, 4.6vw, 4.25rem)/1.05 Georgia, serif;
+}
+.contact__head p {
+  margin: var(--space-sm) 0 var(--space-lg);
+  max-width: 38ch;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  color: var(--color-ink-2);
+}
+.contact__email, .contact__links, .contact__head a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.contact__head a { min-height: 44px; text-decoration: none; }
+.contact__head a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.contact__email {
+  position: relative;
+  max-width: 100%;
+  color: var(--color-accent);
+  font: 500 clamp(1.125rem, 1.7vw, 1.5rem)/1.3 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+.contact__email button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  color: inherit;
+  font-size: var(--text-lg);
+  background: transparent;
+  cursor: pointer;
+}
+.contact__email button:is(:hover, :focus-visible) { background: rgb(255 255 255 / 10%); }
+.contact__email [role="status"]:not(:empty) {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  padding: var(--space-xs) var(--space-sm);
+  font: 500 var(--text-sm)/1.3 var(--font-body);
+  letter-spacing: normal;
+  border-radius: var(--radius-inner);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.contact__links { gap: var(--space-lg); flex-wrap: wrap; font-size: var(--text-md); }
+.contact__links svg:last-child { color: var(--color-accent-2); }
+
+@media (max-width: 56rem) {
+  .contact__postcard { grid-template-columns: minmax(0, 1fr); max-width: 40rem; }
+  .contact__head::before { flex-basis: 9rem; }
+  .contact__head p { margin-bottom: var(--space-sm); }
+}
+@media (max-width: 40rem) {
+  .contact__postcard { --postcard-pad: clamp(1rem, 5.5vw, 1.5rem); }
+  .contact__email { font-size: clamp(0.9375rem, 4.6vw, 1.125rem); }
+  .contact__head { padding-bottom: var(--space-md); }
+}
 
 .footer { position: relative; z-index: var(--z-base); padding-block: var(--section-gap-s) var(--space-2xl); border-top: 1px solid var(--color-rule); background: var(--color-paper); font-size: var(--text-sm); color: var(--color-muted); }
 .footer__grid { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-md) var(--space-xl); }
@@ -288,7 +376,7 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
 .scene__shot.is-open .scene__ghost { display: none; }
 .scene__shot.is-open .scene__color { -webkit-mask-image: none; mask-image: none; }
 /* Slow machines: no live blur behind the glass, no shader border, no drawing or mask; paintings cross-fade. */
-.lite .glass, .lite .nav__bar, .lite .contact__head, .lite .contact .contact-form-shell { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--color-shade) 74%, transparent); }
+.lite .glass, .lite .nav__bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--color-shade) 74%, transparent); }
 .lite .electric-border__canvas, .lite .scene__ghost, .lite .scene__sun { display: none; }
 .lite .scene__color { -webkit-mask-image: none; mask-image: none; }
 .scene__grade { position: absolute; inset: 0; background: color-mix(in oklab, var(--color-shade) 30%, transparent); }
@@ -320,7 +408,7 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
   .nav__bar nav { display: none; }
   .hero-chart { grid-column: 1 / -1; justify-self: center; height: 17rem; }
   .hero__grid { row-gap: var(--space-xl); padding-block: var(--space-4xl) var(--space-2xl); }
-  .hero__text, .split__head, .about__text, .about__portrait, .stack__rows, .contact__head, .contact__form { grid-column: 1 / -1; }
+  .hero__text, .split__head, .about__text, .about__portrait, .stack__rows { grid-column: 1 / -1; }
   .about__portrait { max-width: 420px; }
 }
 
@@ -329,14 +417,16 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
   .stack__rows > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .record__head { gap: var(--space-lg); }
   .hackathon-gallery { grid-template-columns: 1fr; }
-  .contact-email-link { font: 500 var(--text-md)/1.35 var(--font-body); letter-spacing: 0; }
   .footer__mark { white-space: normal; }
   .hero__cta .btn, .resume-download-wrap { flex: 1 1 100%; }
   .resume-download-wrap { display: grid; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact { background: url("/art/contact-1920.jpg") center / cover; }
+  .contact::before {
+    background: linear-gradient(transparent, rgb(20 11 5 / 55%) 26%, var(--color-paper)), url("/art/contact-1920.jpg") center / cover;
+    mask-image: linear-gradient(transparent, black 25%);
+  }
   .nav, .nav__links a::before, .cursor span, .btn, .nav__links a, .footer__socials a, .resume-menu-link, .catalogue__title, .catalogue__arrow { transition: none; }
 }
 
@@ -352,26 +442,6 @@ h3 { font-size: var(--text-title); line-height: 1.15; }
 }
 
 .hero .line--accent { color: var(--color-accent-2); }
-
-/* Contact: the form is the same clear glass as the other cards, with see-through fields. */
-.contact__head h2 { display: grid; gap: var(--space-md); }
-.contact .contact-form-shell { background: color-mix(in oklab, var(--color-shade) 42%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.25); backdrop-filter: blur(8px) saturate(1.25); box-shadow: var(--glass-hi); }
-.contact .contact-form-field input, .contact .contact-form-field textarea { border-color: color-mix(in oklab, var(--color-light) 18%, transparent); background: color-mix(in oklab, var(--color-shade) 45%, transparent); transition: border-color var(--dur-short) var(--ease-out); }
-.contact .contact-form-field input:hover, .contact .contact-form-field textarea:hover, .contact .contact-form-field input:focus-visible, .contact .contact-form-field textarea:focus-visible { border-color: var(--color-accent); }
-.contact .contact-form-submit { min-width: 180px; }
-
-/* Contact: the head sits in its own glass card, as tall as the form, so its type never lies on the bright sky. */
-.contact__head { align-content: start; grid-template-rows: auto auto 1fr auto; padding: var(--space-xl); border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-shade) 42%, transparent); -webkit-backdrop-filter: blur(8px) saturate(1.25); backdrop-filter: blur(8px) saturate(1.25); box-shadow: var(--glass-hi); }
-.contact__head > p:has(.contact-email-link) { align-self: end; }
-.contact__form { display: grid; }
-.contact .contact-form-shell { align-content: start; }
-@media (min-width: 60.0625rem) {
-  .contact__grid { align-items: stretch; }
-  .contact__form { grid-column: 6 / span 7; }
-}
-@media (max-width: 40rem) {
-  .contact__head { padding: var(--space-lg); }
-}
 
 /* The resume menu opens upward when there is no room below the button. */
 .resume-menu--up { top: auto; bottom: calc(100% + var(--space-xs)); }

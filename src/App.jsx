@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import { LuArrowUpRight } from "react-icons/lu";
+import { LuArrowUpRight, LuCheck, LuCopy } from "react-icons/lu";
 import { FaAws, FaCode, FaDownload, FaEnvelope, FaGithub, FaJava, FaLinkedin } from "react-icons/fa";
 import {
   SiCplusplus,
@@ -346,6 +346,35 @@ function ContributionSnake() {
   );
 }
 
+function ContactEmail() {
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 2500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setNotice("Copied");
+    } catch {
+      setNotice("Select the address to copy it");
+    }
+  }
+
+  return (
+    <div className="contact__email">
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <button type="button" aria-label="Copy email address" title="Copy email address" onClick={copyAddress}>
+        {notice === "Copied" ? <LuCheck aria-hidden="true" /> : <LuCopy aria-hidden="true" />}
+      </button>
+      <span role="status">{notice}</span>
+    </div>
+  );
+}
+
 function App() {
   const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
   const [resumeMenuUp, setResumeMenuUp] = useState(false);
@@ -654,32 +683,22 @@ function App() {
           </div>
         </section>
 
-        <section id="contact" className="section contact night">
-          <div className="contact__scrim" aria-hidden="true" />
-          <div className="container contact__grid">
-            <div className="contact__head">
-              <h2>Contact</h2>
-              <p className="lead">
-                Open to internships, full-time roles, and project collaboration.
-              </p>
-
-              <p>
-                <a href={`mailto:${EMAIL}`} className="contact-email-link">
-                  {EMAIL}
-                </a>
-              </p>
-
-              <div className="contact__links">
-                <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
-                  <FaGithub aria-hidden="true" /> GitHub
-                </a>
-                <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
-                  <FaLinkedin aria-hidden="true" /> LinkedIn
-                </a>
+        <section id="contact" className="section contact night" aria-labelledby="contact-title">
+          <div className="container">
+            <div className="contact__postcard">
+              <div className="contact__head">
+                <h2 id="contact-title">Get in touch</h2>
+                <p>I’m open to internships, full-time roles and collaborations on software projects.</p>
+                <ContactEmail />
+                <div className="contact__links">
+                  <a href={GITHUB} target="_blank" rel="noopener noreferrer">
+                    <FaGithub aria-hidden="true" /> GitHub <LuArrowUpRight aria-hidden="true" />
+                  </a>
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                    <FaLinkedin aria-hidden="true" /> LinkedIn <LuArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
               </div>
-            </div>
-
-            <div className="contact__form">
               <ContactForm />
             </div>
           </div>
