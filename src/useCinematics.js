@@ -7,8 +7,6 @@ import "lenis/dist/lenis.css";
 gsap.registerPlugin(ScrollTrigger);
 
 const MOTION = "(prefers-reduced-motion: no-preference)";
-// Scenes pin only where they have room; elsewhere their content stacks.
-const PINNED = `(min-width: 60rem) and (min-height: 680px) and ${MOTION}`;
 // Pointer effects need a real pointer.
 const POINTER = `(hover: hover) and (pointer: fine) and ${MOTION}`;
 
@@ -17,9 +15,16 @@ const LITE = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4;
 
 let lenis = null;
 
-export function scrollToId(id) {
-  if (lenis) lenis.scrollTo(id);
-  else document.querySelector(id)?.scrollIntoView();
+export function pausePageScroll() {
+  const root = document.documentElement;
+  const previous = root.style.overflow;
+  const running = lenis && !lenis.isStopped ? lenis : null;
+  running?.stop();
+  root.style.overflow = "hidden";
+  return () => {
+    root.style.overflow = previous;
+    if (running === lenis) running?.start();
+  };
 }
 
 // Splits a heading into words and characters. Screen readers keep the whole line.
@@ -45,27 +50,6 @@ function splitChars(el) {
   return { chars, restore: () => { el.textContent = text; el.removeAttribute("aria-label"); } };
 }
 
-// Counts a figure up from zero, keeping its unit and separators ("4,176", "900ms", "0.65").
-function countUp(el) {
-  const text = (el.dataset.value ??= el.textContent);
-  const match = /^([\d.,]+)(.*)$/.exec(text);
-  if (!match) return;
-  const [, digits, unit] = match;
-  const decimals = (digits.split(".")[1] || "").length;
-  const state = { v: 0 };
-  gsap.to(state, {
-    v: parseFloat(digits.replace(/,/g, "")),
-    duration: 0.9,
-    ease: "power2.out",
-    onUpdate: () => {
-      const n = state.v.toFixed(decimals);
-      el.textContent = (digits.includes(",") ? Number(n).toLocaleString("en-US") : n) + unit;
-    },
-    onComplete: () => { el.textContent = text; },
-  });
-}
-
-// Everything that moves with the scroll on any screen.
 function buildScroll() {
   const undo = [];
 
@@ -88,6 +72,7 @@ function buildScroll() {
       shot.style.visibility = (i > 0 && open[i] === 0) || open[i + 1] === 1 ? "hidden" : "";
     });
   const sun = document.querySelector(".scene__sun");
+  undo.push(() => { sun.style.visibility = ""; });
   undo.push(() => shots.forEach((shot) => { shot.style.visibility = ""; shot.classList.remove("is-open"); }));
   // Each chapter painting names the section that opens it, so a painting and its trigger cannot drift apart.
   shots.slice(1).forEach((shot, i) => {
@@ -107,15 +92,9 @@ function buildScroll() {
   });
   cull();
 
-  // The timeline's line draws itself down the experience as it scrolls past.
-  gsap.fromTo(
-    ".timeline__rail span",
-    { scaleY: 0 },
-    { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 60%", scrub: true } },
-  );
-
   // The nav lights the link of the chapter on screen.
   gsap.utils.toArray(".nav__links a").forEach((link) => {
+    undo.push(() => link.removeAttribute("aria-current"));
     ScrollTrigger.create({
       trigger: link.getAttribute("href"),
       start: "top 50%",
@@ -126,15 +105,16 @@ function buildScroll() {
 
   // The nav steps aside on the way down and returns on the way up.
   const nav = document.querySelector(".nav");
+  undo.push(() => nav.classList.remove("is-away"));
   ScrollTrigger.create({
     start: 0,
     end: "max",
     onUpdate: (self) => nav.classList.toggle("is-away", self.direction === 1 && self.scroll() > 480),
   });
 
-  // The hero photograph pushes in and its content lifts away as the page leaves it.
-  const hero = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-  gsap.to(".hero__grid", { yPercent: -12, autoAlpha: 0, ease: "none", scrollTrigger: { ...hero, end: "70% top" } });
+  gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true } })
+    .to(".hero__grid", { yPercent: -12, autoAlpha: 0, ease: "none" })
+    .to(".hero__scrim", { opacity: 0, ease: "none" }, 0);
 
   // The headline rises a character at a time.
   const heroChars = gsap.utils.toArray(".hero .line").flatMap((line) => {
@@ -167,25 +147,6 @@ function buildScroll() {
     { opacity: 0.18 },
     { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: ".statement", start: "top 82%", end: "bottom 48%", scrub: true } },
   );
-
-  // The band of names slides with the scroll and leans with its speed.
-  gsap.utils.toArray(".marquee__row").forEach((row, i) => {
-    gsap.fromTo(
-      row,
-      { xPercent: i % 2 ? -28 : 0 },
-      { xPercent: i % 2 ? 0 : -28, ease: "none", scrollTrigger: { trigger: ".marquee", start: "top bottom", end: "bottom top", scrub: true } },
-    );
-  });
-  const lean = gsap.quickTo(".marquee__row", "skewX", { duration: 0.5, ease: "power3" });
-  const upright = () => lean(0);
-  ScrollTrigger.create({
-    trigger: ".marquee",
-    start: "top bottom",
-    end: "bottom top",
-    onUpdate: (self) => lean(gsap.utils.clamp(-14, 14, self.getVelocity() / -220)),
-  });
-  ScrollTrigger.addEventListener("scrollEnd", upright);
-  undo.push(() => ScrollTrigger.removeEventListener("scrollEnd", upright));
 
   // Photographs wipe open, then drift inside their frames.
   gsap.utils.toArray("[data-clip]").forEach((frame) => {
@@ -225,72 +186,7 @@ function buildScroll() {
   return () => undo.forEach((fn) => fn());
 }
 
-// Pinned scenes: the figures play as a sequence, then the projects list holds while panes change.
-function buildPinned() {
-  const root = document.documentElement;
-  root.classList.add("is-pinned"); // CSS stacks each scene's items in one cell
-
-  const items = gsap.utils.toArray(".seq__item");
-  // Blurring type this large on every frame is the most expensive effect on the page; slow machines get the fade alone.
-  const soft = LITE ? {} : { filter: "blur(18px)" };
-  const sharp = LITE ? {} : { filter: "blur(0px)" };
-  const tl = gsap.timeline({
-    defaults: { ease: "none", duration: 1 },
-    scrollTrigger: {
-      trigger: ".seq",
-      pin: ".seq__pin",
-      start: "top top",
-      end: () => `+=${items.length * 75}%`,
-      scrub: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-    },
-  });
-  items.forEach((item, i) => {
-    if (i) tl.fromTo(item, { autoAlpha: 0, yPercent: 28, scale: 0.86, ...soft }, { autoAlpha: 1, yPercent: 0, scale: 1, ...sharp }, i * 2 - 1);
-    if (i < items.length - 1) tl.to(item, { autoAlpha: 0, yPercent: -28, scale: 1.12, ...soft }, i * 2 + 1);
-  });
-  tl.to({}, { duration: 0.6 });
-
-  const section = document.querySelector(".work");
-  const buttons = [...section.querySelectorAll(".work__list button")];
-  const panes = [...section.querySelectorAll(".pane")];
-
-  let active = 0;
-  const show = (idx) => {
-    if (idx === active) return;
-    active = idx;
-    buttons.forEach((b, i) => (i === idx ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
-    panes.forEach((p, i) => p.classList.toggle("is-active", i === idx));
-    panes[idx].querySelectorAll(".pane__figures dd").forEach(countUp);
-  };
-
-  const st = ScrollTrigger.create({
-    trigger: section,
-    pin: section.querySelector(".work__pin"),
-    start: "top top",
-    end: () => `+=${panes.length * 62}%`,
-    anticipatePin: 1,
-    invalidateOnRefresh: true,
-    onUpdate: (self) => show(Math.min(panes.length - 1, Math.floor(self.progress * panes.length))),
-  });
-
-  const jump = (event) => {
-    const idx = Number(event.currentTarget.dataset.index);
-    const y = st.start + ((idx + 0.5) / panes.length) * (st.end - st.start);
-    if (lenis) lenis.scrollTo(y);
-    else window.scrollTo(0, y);
-  };
-  buttons.forEach((b) => b.addEventListener("click", jump));
-
-  return () => {
-    buttons.forEach((b) => b.removeEventListener("click", jump));
-    root.classList.remove("is-pinned");
-    show(0);
-  };
-}
-
-// Pointer effects: a labelled cursor, magnetic buttons, a spotlight on rows and a tilt on photographs.
+// Pointer effects: a labelled cursor, magnetic buttons and a tilt on photographs.
 function buildPointer() {
   const root = document.documentElement;
   const cursor = document.querySelector(".cursor");
@@ -310,13 +206,6 @@ function buildPointer() {
     const target = e.target.closest?.("[data-cursor]");
     cursor.classList.toggle("is-on", Boolean(target));
     if (target) label.textContent = target.dataset.cursor;
-
-    const spot = e.target.closest?.(".spot");
-    if (spot) {
-      const r = spot.getBoundingClientRect();
-      spot.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      spot.style.setProperty("--my", `${e.clientY - r.top}px`);
-    }
   };
   window.addEventListener("pointermove", onMove, { passive: true });
 
@@ -348,37 +237,53 @@ export default function useCinematics() {
   useEffect(() => {
     document.documentElement.classList.toggle("lite", LITE);
     const mm = gsap.matchMedia();
-    mm.add(PINNED, buildPinned);
     mm.add(MOTION, buildScroll);
     mm.add(POINTER, buildPointer);
     mm.add(MOTION, () => {
-      const handoff = ScrollTrigger.create({ trigger: "#projects", start: "top top", endTrigger: ".stack", end: "top 16%" });
       lenis = new Lenis({
         anchors: true,
         // Hand the wheel to a nested scroller (the message box) only when it can scroll that way; a blanket
         // prevent on textareas ate page scrolls whenever the pointer rested on the contact form.
         allowNestedScroll: true,
-        virtualScroll(input) {
-          if (input.event.type !== "wheel" || input.event.ctrlKey || input.deltaY <= 0 || !handoff.isActive || handoff.end - window.scrollY < 1) return;
-          // Let the current flick land on the index before accepting momentum beyond it.
-          const remaining = Math.round(handoff.end) - lenis.targetScroll;
-          if (input.deltaY <= remaining || remaining < 0) return;
-          if (remaining === 0) {
-            input.event.preventDefault();
-            return false;
-          }
-          input.deltaY = remaining;
-        },
       });
       lenis.on("scroll", ScrollTrigger.update);
       return () => { lenis.destroy(); lenis = null; };
     });
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // React can mount the destination after the browser's initial fragment jump.
+    const hash = location.hash;
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (!window.scrollY) target?.scrollIntoView();
+
+    // The feed and contribution image finish independently. Keep the initial fragment
+    // in place until the visitor scrolls away, including when the browser anchors it first.
+    const feed = document.getElementById("activity");
+    const landingTop = target?.getBoundingClientRect().top;
+    let landingY = window.scrollY;
+    let refresh;
+    const sections = new ResizeObserver((entries) => {
+      if (target && location.hash === hash && entries.some(entry => entry.target === feed)) {
+        const shift = target.getBoundingClientRect().top - landingTop;
+        if (Math.abs(shift) < 1) landingY = window.scrollY;
+        else if (window.scrollY === landingY) {
+          window.scrollBy(0, shift);
+          landingY = window.scrollY;
+        }
+      }
+      // Wait for an expanding entry to settle before measuring subsequent chapters.
+      clearTimeout(refresh);
+      refresh = setTimeout(() => ScrollTrigger.refresh(true), 80);
+    });
+    sections.observe(feed);
+    sections.observe(document.getElementById("experience"));
+
     const raf = (time) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      clearTimeout(refresh);
+      sections.disconnect();
       mm.revert();
       gsap.ticker.remove(raf);
     };

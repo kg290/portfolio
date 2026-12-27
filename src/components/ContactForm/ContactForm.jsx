@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { validateContact } from "../../contactValidation.js";
 import "./ContactForm.css";
 
 const CONTACT_API_ENDPOINT = "/api/contact";
@@ -22,28 +23,16 @@ export default function ContactForm() {
 
   const onSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
     if (formValues.company.trim()) {
       setStatus({ type: "success", text: "Message sent successfully." });
       return;
     }
 
-    const name = formValues.name.trim();
-    const email = formValues.email.trim();
-    const message = formValues.message.trim();
-
-    if (name.length < 2) {
-      setStatus({ type: "error", text: "Please enter your full name." });
-      return;
-    }
-
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setStatus({ type: "error", text: "Please enter a valid email address." });
-      return;
-    }
-
-    if (message.length < 10) {
-      setStatus({ type: "error", text: "Please add a bit more detail to your message." });
+    const contact = validateContact(formValues);
+    if (contact.error) {
+      setStatus({ type: "error", text: contact.error });
       return;
     }
 
@@ -56,18 +45,12 @@ export default function ContactForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          source: "portfolio-contact-form",
-          company: formValues.company,
-        }),
+        body: JSON.stringify(contact),
       });
 
       const payload = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
+      if (!response.ok || payload?.ok !== true) {
         throw new Error(
           payload?.message || "Message could not be stored right now.",
         );
@@ -120,6 +103,7 @@ export default function ContactForm() {
               name="name"
               type="text"
               value={formValues.name}
+              readOnly={isSubmitting}
               onChange={onFieldChange}
               placeholder="Your name"
               required
@@ -133,6 +117,7 @@ export default function ContactForm() {
               name="email"
               type="email"
               value={formValues.email}
+              readOnly={isSubmitting}
               onChange={onFieldChange}
               placeholder="you@example.com"
               required
@@ -146,6 +131,7 @@ export default function ContactForm() {
             id="contact-message"
             name="message"
             value={formValues.message}
+            readOnly={isSubmitting}
             onChange={onFieldChange}
             rows={5}
             placeholder="Tell me what you are building, role details, timeline, or collaboration idea."

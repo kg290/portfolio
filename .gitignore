@@ -14,6 +14,9 @@ dist-ssr
 
 # Local/generated environments
 .venv/
+.env
+.env.*
+!.env.example
 
 # Private portfolio materials
 # Anchored to the root: on case-insensitive checkouts a bare "Certifications/" also hid public/certifications/.

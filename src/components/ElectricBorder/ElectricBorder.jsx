@@ -440,9 +440,16 @@ const ElectricBorder = ({
   });
 
   useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const refresh = () => setGeneration(value => value + 1);
+    motion.addEventListener('change', refresh);
+    return () => motion.removeEventListener('change', refresh);
+  }, []);
+
+  useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!container || !canvas || getComputedStyle(canvas).display === 'none') return;
 
     const gl = canvas.getContext('webgl2', {
       alpha: true,

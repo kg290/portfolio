@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import handler from "../api/contact.js";
+import { validateContact } from "../src/contactValidation.js";
+import worker from "../worker/index.js";
 
 for (const key of ["POSTGRES_URL", "DATABASE_URL", "DATABASE_POSTGRES_URL"]) delete process.env[key];
 
@@ -27,6 +29,48 @@ test("invalid fields are rejected before the database", async () => {
   assert.equal((await call("POST", { ...valid, name: "A" })).status, 400);
   assert.equal((await call("POST", { ...valid, email: "not-an-email" })).status, 400);
   assert.equal((await call("POST", { ...valid, message: "short" })).status, 400);
+});
+
+test("contact fields cannot be silently shortened or coerced", async () => {
+  for (const fields of [
+    { name: "x".repeat(141) },
+    { email: "a".repeat(181) + "@test.com.mx" },
+    { message: "x".repeat(4001) },
+    { source: "x".repeat(81) },
+    { name: ["Ada"] },
+    { company: {} },
+    { email: ["ada@example.com"] },
+    { message: { text: "Hello there" } },
+    { message: "Contains\0a zero" },
+    { source: "invalid\0source" },
+    { email: "ada@invalid@example.com" },
+  ]) {
+    const result = await call("POST", { ...valid, ...fields });
+    assert.equal(result.status, 400, Object.keys(fields)[0]);
+    assert.equal(result.body.ok, false);
+  }
+});
+
+test("a valid contact at the size limits is preserved after trimming", () => {
+  const name = "n".repeat(140);
+  const email = "a".repeat(181) + "@test.com";
+  const message = "x".repeat(4000);
+  assert.deepEqual(validateContact({ name, email, message: " " + message + " " }), {
+    name, email, message, source: "portfolio-contact-form",
+  });
+});
+
+test("the Worker forwards malformed payloads, honeypots and method errors to the contact handler", async () => {
+  const request = (body, method = "POST") =>
+    worker.fetch(new Request("https://example.com/api/contact", { method, body }), {});
+  const invalid = await request(JSON.stringify({ ...valid, message: "x".repeat(4001) }));
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).ok, false);
+  assert.equal((await request("{bad json")).status, 400);
+  assert.equal((await request(JSON.stringify({ company: "Spam Inc" }))).status, 200);
+  const get = await request(undefined, "GET");
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get("Allow"), "POST");
 });
 
 test("a JSON body that is not an object is a bad request, not a crash", async () => {

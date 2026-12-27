@@ -1,0 +1,116 @@
+.experience {
+  --section-shade: color-mix(in oklab, var(--color-shade) 70%, transparent);
+  --rail: clamp(13rem, 22vw, 20rem);
+  --indent: calc(var(--rail) + var(--space-xl));
+  --marker: 2.8rem;
+  --hairline: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+.experience__list { margin-top: var(--space-xl); }
+.experience__list > li { position: relative; }
+.experience__list h3 { max-width: none; }
+
+/* The line runs from the centre of the first date marker to the last. */
+.experience__list > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--marker);
+  left: var(--rail);
+  height: 100%;
+  width: 1px;
+  background: var(--hairline);
+}
+.experience__summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--indent) 1fr auto;
+  align-items: center;
+  row-gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-lg) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: 500 var(--text-md)/1.4 var(--font-body);
+  cursor: pointer;
+}
+.experience__summary:focus-visible { outline: none; }
+.experience__summary:focus-visible .experience__name {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.16em;
+}
+.experience__summary:focus-visible .experience__toggle {
+  outline: 2px solid var(--color-focus);
+  outline-offset: var(--space-2xs);
+  border-radius: 50%;
+}
+.experience__summary::before {
+  content: "";
+  position: absolute;
+  top: var(--marker);
+  left: var(--rail);
+  width: 0.65rem;
+  height: 0.65rem;
+  transform: translate(-45%, -50%);
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-paper);
+  transition: background var(--dur-short);
+}
+.experience__summary[aria-expanded="true"]::before { background: var(--color-accent-2); }
+.experience__dates {
+  padding-right: calc(2 * var(--space-xl));
+  color: var(--color-ink-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.experience__name {
+  font: 500 clamp(1.85rem, 2.8vw, 2.6rem)/1.05 var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+.experience__role { grid-column: 2; color: var(--color-accent); font-size: clamp(1rem, 1.35vw, 1.2rem); }
+.experience__role span { color: var(--color-ink-2); font-weight: 400; }
+.experience__role span::before { content: " · "; }
+.experience__toggle {
+  grid-area: 1 / 3;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-sm);
+  transition: transform var(--dur-short);
+}
+.experience__summary[aria-expanded="true"] .experience__toggle { transform: rotate(180deg); }
+.experience__summary[aria-expanded="true"] :is(.experience__dates, .experience__toggle),
+.experience__summary:is(:hover, :focus-visible) .experience__name { color: var(--color-accent-2); }
+
+.experience__details {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-left: var(--indent);
+  color: var(--color-ink-2);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  transition: grid-template-rows var(--dur-short) var(--ease-out), opacity var(--dur-short);
+}
+.experience__details[inert] { grid-template-rows: 0fr; opacity: 0; }
+.experience__details > div { min-height: 0; overflow: hidden; }
+.experience__details p { max-width: 69ch; margin-bottom: var(--space-md); }
+.experience__details a { color: var(--color-accent-2); white-space: nowrap; }
+.experience__details a:hover { color: var(--color-accent-hi); }
+
+@media (max-width: 60rem) {
+  .experience { --rail: 0.375rem; --indent: var(--space-xl); --marker: 2.1rem; }
+  .experience__list { margin-top: var(--space-lg); }
+  .experience__summary { grid-template-columns: 1fr auto; padding-left: var(--indent); }
+  .experience__dates { padding: 0; font-size: var(--text-sm); text-align: left; }
+  .experience__role { grid-column: 1 / -1; }
+  .experience__toggle { grid-area: 1 / 2 / 3 / 3; }
+}
+@media (max-width: 40rem) {
+  .experience { --indent: 1.75rem; --marker: 1.6rem; }
+  .experience__summary { padding-block: var(--space-md); row-gap: var(--space-2xs); }
+  .experience__name { font-size: clamp(1.4rem, 6vw, 1.75rem); }
+  .experience__role { font-size: 0.9375rem; }
+  .experience__role span { display: block; font-size: var(--text-sm); }
+  .experience__role span::before { content: none; }
+  .experience__toggle { width: 1.25rem; height: 1.25rem; }
+}

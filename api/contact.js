@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { validateContact } from "../src/contactValidation.js";
 
 let schemaReady = false;
 
@@ -59,10 +60,6 @@ function readBody(req) {
   return body && typeof body === "object" && !Array.isArray(body) ? body : {};
 }
 
-function normalizeText(value, maxLength = 4000) {
-  return String(value || "").trim().slice(0, maxLength);
-}
-
 // Email alert via Resend. Skipped when not configured; a failure never loses the saved message.
 async function notifyByEmail({ name, email, message }) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -102,26 +99,13 @@ export default async function handler(req, res) {
   let db;
   try {
     const body = readBody(req);
-    const name = normalizeText(body.name, 140);
-    const email = normalizeText(body.email, 190);
-    const message = normalizeText(body.message, 4000);
-    const source = normalizeText(body.source || "portfolio-contact-form", 80);
-    const company = normalizeText(body.company, 120);
-
-    if (company) {
+    if (typeof body.company === "string" && body.company.trim()) {
       return res.status(200).json({ ok: true, message: "Saved." });
     }
 
-    if (name.length < 2) {
-      return res.status(400).json({ ok: false, message: "Name is too short." });
-    }
-
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      return res.status(400).json({ ok: false, message: "Invalid email address." });
-    }
-
-    if (message.length < 10) {
-      return res.status(400).json({ ok: false, message: "Message is too short." });
+    const { name, email, message, source, error } = validateContact(body);
+    if (error) {
+      return res.status(400).json({ ok: false, message: error });
     }
 
     const forwardedFor = req.headers["x-forwarded-for"];
@@ -129,7 +113,7 @@ export default async function handler(req, res) {
       ? forwardedFor[0]
       : String(forwardedFor || "").split(",")[0].trim() || null;
 
-    const userAgent = normalizeText(req.headers["user-agent"], 900) || null;
+    const userAgent = String(req.headers["user-agent"] || "").trim().slice(0, 900) || null;
 
     db = openDatabase();
     await ensureSchema(db);

@@ -24,12 +24,13 @@ import {
 
 // React Bits (reactbits.dev), copied in as source.
 import ClickSpark from "./components/ClickSpark/ClickSpark";
-import ElectricBorder from "./components/ElectricBorder/ElectricBorder";
+import Experience from "./components/Experience";
+import GitHubActivity from "./components/GitHubActivity";
 import HackathonGallery from "./components/HackathonGallery";
-import SpotlightCard from "./components/SpotlightCard/SpotlightCard";
+import ProjectGallery from "./components/ProjectGallery";
 
 import ContactForm from "./components/ContactForm/ContactForm";
-import useCinematics, { scrollToId as scrollTo } from "./useCinematics";
+import useCinematics from "./useCinematics";
 
 import "./App.css";
 
@@ -71,99 +72,111 @@ const RESUME_OPTIONS = [
   { label: "Security and Systems Resume", href: "/resume/Karnajeet_Gosavi_Security_Systems_Resume.pdf" },
 ];
 
-const EXPERIENCE = [
-  {
-    org: "Syngenta",
-    role: "Software Development Intern",
-    when: "Apr 2026 to present",
-    where: "Pune, Maharashtra",
-    now: true,
-    points: ["7 artifact groups", "5 integration layers", "4-step workflow", "80 text artifacts a package"],
-    line: "Automated a SAP CPI documentation generator that turns 7 artifact groups into one structured DOCX, through a 4-step workflow of discovery, parsing, AI summarization and formatting.",
-  },
-  {
-    org: "kornia-rs, OpenMS, OpenCV and OpenSCAD",
-    role: "Open Source Contributor",
-    when: "Sep 2026 to present",
-    where: "Remote",
-    now: true,
-    points: ["Rust", "C++"],
-    line: "Fixed video playback after seeking in kornia-rs and preserved spectra during file reads in OpenMS. Improved frame-size diagnostics in OpenCV and made full color names easier to copy in OpenSCAD.",
-  },
-  {
-    org: "Amazon ML School 2026",
-    role: "Participant",
-    when: "Jul to Aug 2026",
-    where: "Taught live by Amazon Scientists",
-    points: ["8 modules", "Jul 1 to Aug 1, 2026"],
-    line: "Completed an 8-module curriculum on supervised and unsupervised learning, deep neural networks, reinforcement learning and generative AI.",
-  },
-];
-
 const PROJECTS = [
   {
-    title: "Honey Proxy Deception Firewall",
-    description:
-      "A deception-first firewall that forwards live traffic through a Flask proxy and routes suspicious sessions into monitored honeypot flows, with a live SOC dashboard.",
-    figures: [
-      { value: "16", label: "behavioral signals scored" },
-      { value: "3", label: "Dockerized services" },
-      { value: "900ms", label: "dashboard polling" },
-    ],
-    tech: ["Python", "Flask", "React", "TypeScript", "SQLAlchemy", "Docker"],
-    link: "https://github.com/kg290/honey-proxy-deception-firewall",
+    id: "borough",
+    title: "Little Borough",
+    preview: "/projects/little-borough.webp",
+    alt: "A metro train passes cafés and pedestrians on Balewadi High Street in a pixel-art Pune.",
+    caption: "Explore Pune’s Baner neighbourhood on foot, by road or aboard the metro in a free-roaming pixel-art game.",
+    problem: "How do you make a real neighbourhood fun to explore while keeping its streets and businesses useful to visitors?",
+    approach: "The game pairs a street map with pixel-art scenes, playable routes and a searchable guide to local shops and cafés.",
+    outcome: "Players can plan a walk, drive across town, photograph a stop and return to saved places on desktop or mobile.",
+    tech: ["JavaScript", "Canvas", "OpenStreetMap", "Colyseus"],
+    link: "https://github.com/kg290/little-borough",
+    demo: "https://little-borough-bice.vercel.app/",
   },
   {
-    title: "Whistlechain",
-    description:
-      "A decentralized whistleblower protection platform on Algorand, with anonymous wallets, encrypted evidence bundles and commit-reveal verification.",
-    figures: [
-      { value: "44", label: "FastAPI routes" },
-      { value: "12", label: "backend services" },
-      { value: "964", label: "lines of PyTEAL registry" },
-    ],
-    tech: ["Python", "TypeScript", "FastAPI", "React", "Algorand SDK"],
-    link: "https://github.com/kg290/Whistlechain",
+    id: "diffwren",
+    title: "Diffwren",
+    preview: "/projects/diffwren.png",
+    alt: "Diffwren compares agenda exports and flags session 7 missing from the proposed change.",
+    caption: "Find regressions that passing tests miss before opening a pull request.",
+    problem: "A change to sort an agenda passed its tests but dropped a session when two titles differed only by case.",
+    approach: "Diffwren traces a change through the code that uses it, then compares the original and revised behavior on the same input.",
+    outcome: "In the demo, the comparison exposed the missing session. Repeating it after the fix confirmed that both sessions survived the sort.",
+    tech: ["Python", "Git", "Codex", "Claude Code"],
+    link: "https://github.com/kg290/diffwren",
+  },
+  {
+    id: "trace",
+    title: "TRACE",
+    preview: "/projects/trace.png",
+    alt: "The TRACE demo profile retains the new display name, Mira Chen, after a reload.",
+    caption: "Run an app, capture a failure and replay the same checks after a fix.",
+    problem: "A demo app showed “Saved” even when its server rejected the new profile name.",
+    approach: "TRACE recorded the server response, reloaded the page and checked the saved name in both the form and the API.",
+    outcome: "Two of four checks caught the planted bug. All four passed when TRACE repeated them against the repaired app.",
+    tech: ["TypeScript", "Node.js", "Playwright", "Codex", "Claude Code"],
+    link: "https://github.com/kg290/trace",
   },
   {
     title: "InvoX Invoice Financing Platform",
-    description:
-      "A full-stack invoice financing marketplace for vendors, lenders and admins, with Razorpay payments and invoice intake over OCR, Gmail and Telegram.",
-    figures: [
-      { value: "21", label: "Next.js pages" },
-      { value: "22", label: "FastAPI route modules" },
-      { value: "26", label: "SQLAlchemy models" },
-    ],
+    id: "invox",
+    preview: "/projects/invox.png",
+    alt: "InvoX landing page with invoice submission and marketplace links.",
+    credit: "The figures in this screenshot are sample data from the InvoX demo.",
+    caption: "Connect vendors with lenders while invoices await payment.",
+    problem: "Vendors may need working capital before a customer pays an invoice.",
+    approach: "OCR extracts the invoice details. The platform checks the document and vendor before listing the invoice for lenders.",
+    outcome: "Vendors can submit an invoice, compare bids and track funding in one place.",
     tech: ["Next.js", "React", "TypeScript", "FastAPI", "PostgreSQL", "Razorpay", "Docker"],
     link: "https://github.com/kg290/invox-invoice-financing-platform",
   },
   {
+    title: "Honey Proxy Deception Firewall",
+    id: "honey",
+    preview: "/projects/honey-proxy.webp",
+    alt: "Honey Proxy dashboard showing traffic across the storefront and honeypot.",
+    caption: "Follow suspicious sessions from a storefront into a monitored decoy.",
+    problem: "Blocking a suspicious request hides what the visitor would have tried next.",
+    approach: "A Flask proxy scores each session and routes suspicious traffic to a decoy that remembers the visitor across requests.",
+    outcome: "The dashboard shows normal traffic, routing decisions and activity inside the decoy side by side.",
+    tech: ["Python", "Flask", "React", "TypeScript", "SQLAlchemy", "Docker"],
+    link: "https://github.com/kg290/honey-proxy-deception-firewall",
+  },
+  {
     title: "Anti-Fingerprint Instruction Shuffler",
-    description:
-      "A C++17 compiler-backend pipeline that diversifies three-address IR by shuffling instructions, reordering blocks and renaming registers, then verifies the variants behave the same.",
-    figures: [
-      { value: "22", label: "equivalence checks passed" },
-      { value: "0", label: "failed" },
-      { value: "54", label: "files in the pipeline" },
+    id: "afis",
+    report: "https://github.com/kg290/anti-fingerprint-instruction-shuffler/blob/main/document.md#representative-output-equivalence",
+    samples: [
+      ["Full IR", 26, 26],
+      ["CFG loop", 15, 15],
+      ["Branch-heavy", 101, 101],
     ],
+    caption: "Rearrange program instructions and verify the result stays the same.",
+    problem: "Reordering instructions can silently change a program’s output when one calculation depends on another.",
+    approach: "The C++17 pipeline tracks dependencies, rearranges independent instructions and renames registers before comparing outputs.",
+    outcome: "All 22 checks passed in the project’s verification suite.",
     tech: ["C++17", "Compiler Backend", "Register Renaming", "Security"],
     link: "https://github.com/kg290/anti-fingerprint-instruction-shuffler",
   },
   {
+    title: "Whistlechain",
+    id: "whistlechain",
+    preview: "/projects/whistlechain.png",
+    alt: "Whistlechain home screen with options to submit evidence and learn how reporting works.",
+    caption: "Track an anonymous report from submission to a verified verdict.",
+    problem: "A whistleblower needs a way to follow a complaint without attaching a personal identity.",
+    approach: "The prototype pairs encrypted evidence with a demo wallet on Algorand. Inspectors commit their verdicts before revealing them.",
+    outcome: "Reporters can follow a case through review and see how the inspectors reached a decision.",
+    tech: ["Python", "TypeScript", "FastAPI", "React", "Algorand SDK"],
+    link: "https://github.com/kg290/Whistlechain",
+  },
+  {
     title: "Offroad Semantic Scene Segmentation",
-    description:
-      "Pixel-wise segmentation of synthetic desert terrain with DeepLabV3+ on a ResNet-101 backbone, trained in two phases over 50 epochs with test-time augmentation.",
-    figures: [
-      { value: "0.65", label: "mIoU on the 7 present classes" },
-      { value: "4,176", label: "images" },
-      { value: "10", label: "semantic classes" },
-    ],
+    id: "offroad",
+    preview: "/projects/offroad.webp",
+    alt: "Four desert scenes compared with their reference masks and model predictions.",
+    credit: "Input, ground truth and prediction from left to right. Team DDOS_ME, Hack For Green Bharat with Duality AI.",
+    caption: "Identify terrain and obstacles in synthetic desert scenes.",
+    problem: "An offroad vehicle has to distinguish open ground from rocks and vegetation without road markings.",
+    approach: "Our team trained DeepLabV3+ with a ResNet-101 backbone on synthetic terrain from Duality AI.",
+    outcome: "The model scored 0.6501 mean intersection over union across the seven classes present in the test set.",
     tech: ["Python", "PyTorch", "DeepLabV3+", "ResNet-101", "CUDA"],
     link: "https://github.com/kg290/Offroad-Semantic-Scene-Segmentation",
   },
 ];
-
-const MARQUEE = ["Syngenta", "kornia-rs", "OpenMS", "OpenCV", "OpenSCAD", "Amazon ML School", "IEEE", "VIT Pune"];
 
 const LOGOS = [
   [<SiPython />, "Python"],
@@ -189,12 +202,18 @@ const LOGOS = [
 ].map(([node, title]) => ({ node, title }));
 
 // The WebGL and canvas components need plain rgb values, so a theme token is painted to one pixel and read back.
-function token(name) {
-  const ctx = document.createElement("canvas").getContext("2d");
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-  return `rgb(${r}, ${g}, ${b})`;
+function token(name, fallback) {
+  try {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return fallback;
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+  } catch {
+    // Privacy settings can block canvas readback.
+    return fallback;
+  }
 }
 
 const TECH_ICON = {
@@ -225,13 +244,6 @@ const SKILL_CATEGORIES = [
   { title: "Backend", items: ["Node.js", "Django", "Spring Boot", "REST API Development"] },
   { title: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Redis"] },
   { title: "Cloud and DevOps", items: ["AWS (EC2, S3, Lambda)", "GCP", "Docker Compose"] },
-];
-
-const TALLY = [
-  { value: "8.98", unit: "/10", label: "CGPA at VIT Pune" },
-  { value: "80+", unit: "", label: "merged open-source pull requests" },
-  { value: "5", unit: "", label: "research papers published" },
-  { value: "2", unit: "", label: "national-level hackathons won" },
 ];
 
 const PUBLICATIONS = [
@@ -275,7 +287,7 @@ const CERTIFICATIONS = [
 ];
 
 const ABOUT_PARAGRAPHS = [
-  "I am Karnajeet Gosavi, a B.Tech Computer Science student at VIT Pune (2023-2027) with a CGPA of 8.98, focused on software engineering.",
+  "I am Karnajeet Gosavi, a B.Tech Computer Science student at VIT Pune (2023–2027), focused on software engineering.",
   "I build full-stack applications and developer tools. A lot of my open-source work starts with a bug report. I trace the problem through the code, work out why it happens, and write a test that catches it. That work takes me across languages and codebases, from command-line tools to scientific software.",
 ];
 
@@ -296,7 +308,9 @@ function ContributionSnake() {
   useEffect(() => {
     let url;
     let live = true;
-    fetch(SNAKE_URL)
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+    fetch(SNAKE_URL, { signal: controller.signal })
       .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
       .then((svg) => {
         if (!live) return;
@@ -306,16 +320,21 @@ function ContributionSnake() {
         setSrc(url);
       })
       // Fall back to the file as GitHub serves it: wrong colours beat an empty frame.
-      .catch(() => live && setSrc(SNAKE_URL));
+      .catch(() => live && setSrc(controller.signal.aborted ? "" : SNAKE_URL))
+      .finally(() => clearTimeout(timeout));
     return () => {
       live = false;
+      clearTimeout(timeout);
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
   }, []);
 
   return (
-    <a className="snake" href={GITHUB} target="_blank" rel="noreferrer" data-rise>
-      {src && <img src={src} alt="A snake eating a year of my GitHub contributions" width="880" height="192" decoding="async" />}
+    <a className="snake" href={GITHUB} aria-label="View my GitHub contribution history" target="_blank" rel="noreferrer" data-rise>
+      {src === "" && <span>View my GitHub contribution history ↗</span>}
+      {src && <img src={src} alt="A snake eating a year of my GitHub contributions" width="880" height="192" decoding="async"
+        onError={() => setSrc(src === SNAKE_URL ? "" : SNAKE_URL)} />}
     </a>
   );
 }
@@ -328,14 +347,14 @@ function App() {
   useCinematics();
 
   const [{ apricot, periwinkle }] = useState(() => ({
-    apricot: token("--color-accent-2"),
-    periwinkle: token("--color-accent"),
+    apricot: token("--color-accent-2", "#f4ba87"),
+    periwinkle: token("--color-accent", "#ecddb9"),
   }));
 
   useEffect(() => {
     if (!isResumeMenuOpen) return;
 
-    const closeOnOutsideClick = (event) => {
+    const closeOutside = (event) => {
       if (!resumeMenuRef.current?.contains(event.target)) {
         setIsResumeMenuOpen(false);
       }
@@ -344,14 +363,17 @@ function App() {
     const closeOnEscape = (event) => {
       if (event.key === "Escape") {
         setIsResumeMenuOpen(false);
+        resumeMenuRef.current?.querySelector("button")?.focus();
       }
     };
 
-    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
     document.addEventListener("keydown", closeOnEscape);
 
     return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [isResumeMenuOpen]);
@@ -413,15 +435,14 @@ function App() {
               </p>
 
               <div className="hero__cta">
-                <button type="button" className="btn" onClick={() => scrollTo("#projects")}>
+                <a className="btn" href="#projects">
                   View Projects
-                </button>
+                </a>
 
                 <div className="resume-download-wrap" ref={resumeMenuRef}>
                   <button
                     type="button"
                     className="btn btn--ghost"
-                    aria-haspopup="menu"
                     aria-expanded={isResumeMenuOpen}
                     onClick={(event) => {
                       // Opens upward only when the menu (about 170px) would run off the bottom of the screen.
@@ -434,7 +455,7 @@ function App() {
                   </button>
 
                   {isResumeMenuOpen && (
-                    <div className={`resume-menu${resumeMenuUp ? " resume-menu--up" : ""}`} role="menu" aria-label="Resume downloads">
+                    <div className={`resume-menu${resumeMenuUp ? " resume-menu--up" : ""}`} role="group" aria-label="Resume downloads">
                       {RESUME_OPTIONS.map((resume) => (
                         <a
                           key={resume.href}
@@ -442,7 +463,6 @@ function App() {
                           href={resume.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          role="menuitem"
                           onClick={() => setIsResumeMenuOpen(false)}
                         >
                           {resume.label}
@@ -513,146 +533,19 @@ function App() {
                 decoding="async"
               />
             </figure>
-
-            <ContributionSnake />
           </div>
         </section>
 
-        <section className="section seq night" aria-labelledby="seq-title">
-          <div className="seq__pin">
-            <div className="container">
-              <h2 id="seq-title" className="visually-hidden">
-                In numbers
-              </h2>
-              <dl className="seq__stage">
-                {TALLY.map((item) => (
-                  <div key={item.label} className="seq__item">
-                    <dt>{item.label}</dt>
-                    <dd className="num">
-                      {item.value}
-                      {item.unit && <small>{item.unit}</small>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </section>
+        <GitHubActivity>
+          <ContributionSnake />
+        </GitHubActivity>
 
-        <section id="experience" className="section">
-          <div className="container split panel">
-            <div className="split__head" data-rise>
-              <h2>Experience</h2>
-              <p className="lead">An internship, open source and one summer school, all in 2026.</p>
-            </div>
+        <Experience />
 
-            <div className="timeline">
-              <div className="timeline__rail" aria-hidden="true">
-                <span />
-              </div>
-              <ol className="rows">
-                {EXPERIENCE.map((job) => (
-                  <li key={job.org} className={`spot${job.now ? " is-now" : ""}`} data-rise>
-                    <div className="rows__meta">
-                      <time>{job.when}</time>
-                      <span>{job.where}</span>
-                      {job.now && <span className="rows__now">Current</span>}
-                    </div>
-                    <div className="rows__body">
-                      <h3>{job.org}</h3>
-                      <p className="rows__role">{job.role}</p>
-                      <p>{job.line}</p>
-                      <ul className="tags">
-                        {job.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        <div className="marquee night" aria-hidden="true">
-          {[0, 1].map((row) => (
-            <div key={row} className="marquee__row">
-              {[...MARQUEE, ...MARQUEE, ...MARQUEE].map((name, idx) => (
-                <span key={idx}>{name}</span>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        <section id="projects" className="section work">
-          <div className="work__pin">
-            <div className="container work__grid panel">
-              <div className="work__side">
-                <h2 data-rise>Projects</h2>
-                <ol className="work__list">
-                  {PROJECTS.map((project, idx) => (
-                    <li key={project.title}>
-                      <button type="button" data-index={idx} aria-current={idx === 0 ? "true" : undefined}>
-                        {project.title}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <ElectricBorder
-                className="work__frame"
-                color={apricot}
-                borderRadius={18}
-                thickness={1}
-                glow={0.3}
-                intensity={0.55}
-                chaos={0.35}
-                speed={0.7}
-              >
-              <div className="work__panes">
-                {PROJECTS.map((project, idx) => (
-                  <SpotlightCard
-                    key={project.title}
-                    className={`pane${idx === 0 ? " is-active" : ""}`}
-                    spotlightColor={periwinkle}
-                    intensity={0.22}
-                    spotlightSize={320}
-                  >
-                    <h3>{project.title}</h3>
-                    <p className="lead">{project.description}</p>
-
-                    <dl className="pane__figures">
-                      {project.figures.map((figure) => (
-                        <div key={figure.label}>
-                          <dt>{figure.label}</dt>
-                          <dd className="num">{figure.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <div className="pane__foot">
-                      <ul className="tags">
-                        {project.tech.map((tech) => (
-                          <li key={tech}>{tech}</li>
-                        ))}
-                      </ul>
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn--ghost"
-                      >
-                        <FaGithub aria-hidden="true" />
-                        View on GitHub
-                      </a>
-                    </div>
-                  </SpotlightCard>
-                ))}
-              </div>
-              </ElectricBorder>
-            </div>
+        <section id="projects" className="section panel">
+          <div className="container">
+            <h2>Projects</h2>
+            <ProjectGallery projects={PROJECTS} apricot={apricot} periwinkle={periwinkle} />
           </div>
         </section>
 
@@ -816,7 +709,7 @@ function App() {
         <span />
       </div>
 
-      <Analytics />
+      {import.meta.env.VERCEL && <Analytics />}
     </ClickSpark>
   );
 }
