@@ -32,7 +32,7 @@ One long page, in chapters. Each chapter has its own public-domain painting behi
 | Project | Focus |
 | --- | --- |
 | [Little Borough](https://github.com/kg290/little-borough) | [Playable pixel-art Pune](https://little-borough-bice.vercel.app/) with street exploration, transit and a Baner guide |
-| [CrowdCompute](https://github.com/kg290/CrowdCompute) | Share the work of rendering a 3D scene across browsers and watch the image fill in tile by tile |
+| [CrowdCompute](https://github.com/kg290/CrowdCompute) | [Render a 3D scene together](https://crowdcompute.vercel.app/) across browsers and watch the image fill in tile by tile |
 | [Diffwren](https://github.com/kg290/diffwren) | Review a patch before opening a pull request and reproduce regressions missed by tests |
 | [InvoX Invoice Financing Platform](https://github.com/kg290/invox-invoice-financing-platform) | Next.js, FastAPI, Razorpay, OCR intake |
 | [Honey Proxy Deception Firewall](https://github.com/kg290/honey-proxy-deception-firewall) | Flask proxy, honeypot routing, live SOC dashboard |

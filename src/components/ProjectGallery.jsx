@@ -79,7 +79,7 @@ export default function ProjectGallery({ projects, apricot, periwinkle }) {
                 <span className="exhibit__title">{project.title}</span>
                 <GoArrowUpRight aria-hidden="true" />
                 <span className="exhibit__caption">{project.caption}</span>
-                {project.demo && <span className="exhibit__more">Explore the game →</span>}
+                {project.demo?.teaser && <span className="exhibit__more">{project.demo.teaser} →</span>}
               </span>
             </button>
           </SpotlightCard>
@@ -121,8 +121,8 @@ export default function ProjectGallery({ projects, apricot, periwinkle }) {
                     <a className="btn" href={selected.link} target="_blank" rel="noreferrer">
                       <FaGithub aria-hidden="true" /> View on GitHub
                     </a>
-                    {selected.demo && <a className="btn btn--ghost" href={selected.demo} target="_blank" rel="noreferrer">
-                      Play Little Borough <GoArrowUpRight aria-hidden="true" />
+                    {selected.demo && <a className="btn btn--ghost" href={selected.demo.href} target="_blank" rel="noreferrer">
+                      {selected.demo.label} <GoArrowUpRight aria-hidden="true" />
                     </a>}
                   </div>
                 </div>

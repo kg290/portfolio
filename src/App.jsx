@@ -85,7 +85,11 @@ const PROJECTS = [
     outcome: "Players can plan a walk, drive across town, photograph a stop and return to saved places on desktop or mobile.",
     tech: ["JavaScript", "Canvas", "OpenStreetMap", "Colyseus"],
     link: "https://github.com/kg290/little-borough",
-    demo: "https://little-borough-bice.vercel.app/",
+    demo: {
+      href: "https://little-borough-bice.vercel.app/",
+      label: "Play Little Borough",
+      teaser: "Explore the game",
+    },
   },
   {
     id: "crowdcompute",
@@ -98,6 +102,7 @@ const PROJECTS = [
     outcome: "In a local test, 25 of 100 simulated contributors disconnected. The group still finished all 2,304 tiles, and the image matched a CPU replay pixel for pixel.",
     tech: ["TypeScript", "WebGPU", "Web Workers", "WebSockets", "Node.js"],
     link: "https://github.com/kg290/CrowdCompute",
+    demo: { href: "https://crowdcompute.vercel.app/", label: "Try CrowdCompute" },
   },
   {
     id: "diffwren",
